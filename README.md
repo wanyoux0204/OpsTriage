@@ -48,6 +48,10 @@
 
 ### 5. 目录结构
 
+- **`启动.bat`** — 一键入口：检测环境、缺什么装什么、拉起三个服务
+- **`停止.bat`** — 停掉 8001 / 8002 / 8080 三个服务进程
+- **`scripts/`** — `start.ps1`（启动与自检）、`stop.ps1`（停止）
+- **`logs/`** — 三个服务的运行日志，运行时生成
 - **`IT-backend/`** — 主服务，后端与内嵌前端
   - `src/main/java/com/itops/ticket/` — controller / service / mapper / entity
   - `frontend/` — Vue 3 源码，构建产物写入 `src/main/resources/static/`
@@ -60,12 +64,12 @@
   - `models/` — `screen_fault.onnx` 与模型元信息（模型体积较大，不随仓库分发，随本地交付包提供）
   - `dataset/` — 训练/验证图片与标注清单
   - `train.py` / `export_onnx.py` — 训练与导出脚本
-  - `启动.bat` — 一键启动，首次自动建虚拟环境
+  - `启动.bat` — 单独启动本服务（正常用根目录一键启动即可）
 - **`IT-nlp/`** — 紧急度判定服务
   - `app/` — 七个接口、规则内核、Prompt、指标
   - `corpus/` — 语料与评测集
   - `runtime/` — 内置 Python，无需另装环境
-  - `启动NLP服务.bat` — 一键启动
+  - `启动NLP服务.bat` — 单独启动本服务
 - **`IT-web/`** — 前端迁移前的独立版本，旧备份，确认不需要可直接删除
 - **`README.md`** — 本文件，项目唯一的说明与使用文档
 
@@ -80,29 +84,47 @@
 | JDK | 17 及以上 | 主服务运行 / 构建 |
 | Node.js | ^20.19.0 或 >=22.12.0 | 只有改前端、重新打包时才需要 |
 | MySQL | 8.0 | 主服务数据库 |
-| Python | 3.12 | CV 服务首次启动自动建虚拟环境 |
+| Python | 3.10 及以上 | CV 服务用，脚本按 3.12 建虚拟环境 |
 | 浏览器 | Chrome / Edge 新版 | 系统界面 |
 
 NLP 服务自带 `runtime/` 内置解释器，**不需要**另外装 Python 或 conda；NLP 免安装包与 CV 启动脚本都只支持 **Windows 64 位**。CV 也可以用 Docker 启动，见 6.3。
 
-### 2. 准备数据库
+上表除 Node 外，其余在双击 `启动.bat` 时都会自动检测：缺 Python 会提示装，缺 CV 依赖会自动装，MySQL 没开会自动拉起。
 
-先建库建表（PowerShell 不支持 `<` 重定向，用 `cmd /c` 包一层；也可以用 Navicat / Workbench 直接导入）：
+### 2. 一键启动
 
-```powershell
-cd "D:\实训\IT保修工单系统\IT-backend\sql"
-cmd /c "mysql -u root -p < it_ticket.sql"
+双击项目根目录的 **`启动.bat`** 就行，它按顺序把该做的都做了：
+
+1. 检测 Java（需 17 及以上）
+2. 检测 MySQL：没运行就尝试拉起本机 MySQL 服务；需要管理员权限时会自己申请（UAC 只弹这会一次，MySQL 已在跑则完全不弹）
+3. 检测数据库账号：**首次运行让你填一次 MySQL 账号密码**，存进 `IT-backend\.env.local`（已被 `.gitignore` 排除，不会入库）。发现 `it_ticket` 库不存在，自动导入 `IT-backend\sql\it_ticket.sql`
+4. 检测 CV 运行环境：直接试跑一次依赖导入，`.venv` 缺失或来自别的机器（`No Python at ...`）就删掉重建并装 `requirements.txt` 里的 9 个包，走清华镜像，约 1–3 分钟，装好之后不再重复
+5. 检测 NLP 内置运行时（`IT-nlp\runtime\python.exe`，免安装）
+6. 依次启动 CV(8001) → NLP(8002) → 主服务(8080)，每一步都等健康检查通过才继续
+7. 打开浏览器 **http://localhost:8080**
+
+成功的输出长这样：
+
+```
+==> 检测 Java 运行环境              [OK] Java 24
+==> 检测 MySQL                     [OK] 3306 端口已监听
+==> 检测数据库账号与 it_ticket 库    [OK] 数据库账号可用；it_ticket 库已存在
+==> 检测 CV 服务运行环境            [OK] CV 依赖已就绪
+==> 检测 NLP 服务运行环境           [OK] NLP 内置运行时可用
+==> 启动 CV 识别服务（:8001）       [OK] 已就绪
+==> 启动 NLP 判定服务（:8002）      [OK] 已就绪
+==> 启动 主服务（:8080）            [OK] 已就绪
 ```
 
-脚本默认创建 `it_ticket` 库（utf8mb4），并写入 9 张业务表、4 个初始账号和 8 项默认配置。
+三个服务在后台运行，日志在 `logs\`（`cv.log` / `nlp.log` / `backend.log`），起不来会把日志尾部直接打在窗口里。关掉启动器窗口不影响服务；要停服务双击 **`停止.bat`**。
 
-主服务默认连接 `localhost:3306/it_ticket`，账号 `root` / 口令 `password`。如果你的环境不同，用环境变量覆盖，不必改代码：
+只想检查环境、不启动服务：
 
 ```powershell
-$env:DB_URL      = "jdbc:mysql://localhost:3306/it_ticket?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
-$env:DB_USER     = "root"
-$env:DB_PASSWORD = "你的密码"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1 -CheckOnly
 ```
+
+**数据库口令**：项目里写死的默认口令是 `password`。本机 MySQL 口令不一样也没关系，第一次运行按提示填一次即可，之后从 `.env.local` 读；要换账号，删掉 `IT-backend\.env.local` 再运行。
 
 初始账号（建表脚本里的口令是占位值，主服务首次启动会统一初始化为 `123456`；若你已改过密码，以实际为准）：
 
@@ -113,9 +135,9 @@ $env:DB_PASSWORD = "你的密码"
 | wangqiang | 王强 | 桌面运维组 | 处理人 |
 | admin | 系统管理员 | IT 运维组 | 管理员 |
 
-### 3. 启动服务
+### 3. 手动启动（可选）
 
-按 CV → NLP → 主服务的顺序启动，三个窗口都别关。
+想单独调试某个服务时，仍可以分开起，顺序是 CV → NLP → 主服务。
 
 **① CV 识别服务（8001）**
 
@@ -124,7 +146,7 @@ cd "D:\实训\IT保修工单系统\IT-cv"
 .\启动.bat
 ```
 
-首次运行会自动创建 `.venv` 并安装依赖，约 1–2 分钟；之后再运行会直接启动。也可以手动启动：
+首次运行会自动创建 `.venv` 并安装依赖；也可以手动启动：
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8001
@@ -145,10 +167,11 @@ cd "D:\实训\IT保修工单系统\IT-nlp"
 
 ```powershell
 cd "D:\实训\IT保修工单系统\IT-backend"
-java -jar target\it-ticket-backend-0.0.1-SNAPSHOT.jar
+java -jar target\it-ticket-backend-0.0.1-SNAPSHOT.jar `
+  "--spring.datasource.password=你的密码"
 ```
 
-改过代码要重新打包（`package` 会自动构建前端，机器上没 Node 时加 `-Dfrontend.skip=true` 只构建后端）：
+数据库地址、账号、口令都用 `--spring.datasource.xxx=...` 传最稳妥（口令为空时用环境变量 `DB_PASSWORD=""` 会被 PowerShell 直接删掉，Spring 会退回默认值 `password`）。改过代码要重新打包（`package` 会自动构建前端，机器上没 Node 时加 `-Dfrontend.skip=true` 只构建后端）：
 
 ```powershell
 .\mvnw.cmd clean package -DskipTests
@@ -257,7 +280,9 @@ Invoke-RestMethod "http://127.0.0.1:8002/api/nlp/urgency" -Method Post `
 
 ### 7. 停止
 
-三个窗口分别按 `Ctrl + C`。端口被占用时：
+双击 **`停止.bat`**，它会找出 8001 / 8002 / 8080 上的本项目进程并结束（只停 python / java，不碰别的程序）。MySQL 服务不会被关，需要的话在「服务」里手动停。
+
+手动停也行：
 
 ```powershell
 netstat -ano | findstr :8080
@@ -272,9 +297,11 @@ taskkill /PID <进程号> /F
 | 详情页紧急度显示"自动判定不可用" | 8002 没启动，或 `.env` 里没配 DeepSeek 密钥；工单按"中"档建单 |
 | NLP 窗口点一下就卡住、请求不返回 | Windows 控制台的"快速编辑模式"挂起了进程，按 `Esc` 解除，或在标题栏右键→属性里关掉该选项 |
 | 改了前端页面没变化 | 单端口模式读的是 jar 里的构建产物，要重新 `npm run build` 或重新 `mvn package` |
-| 启动报数据库连接失败 | 检查 MySQL 是否运行、`it_ticket` 库是否已建、`DB_PASSWORD` 是否正确 |
-| CV 双击后窗口闪退 | 机器没装 Python 3.12 或安装时没勾 "Add Python to PATH"；改用 `docker compose up -d --build` |
-| CV 启动报 `No Python at '...'` | `.venv` 是从别的机器拷来的，里面记的基底 Python 不存在；删掉 `.venv` 目录再双击 `启动.bat` 重建 |
+| 启动报数据库连接失败 | 口令不对或库没建。删掉 `IT-backend\.env.local` 重新运行 `启动.bat`，按提示重填账号口令，脚本会自动建库建表 |
+| `启动.bat` 弹 UAC | MySQL 服务没在跑，启动它需要管理员权限；点了「是」就会继续。MySQL 已在跑时不会再弹 |
+| 主服务 120 秒没起来 | `启动.bat` 会把 `logs\backend.log` 的末尾打在窗口里，按最后那段报错处理 |
+| CV 双击后窗口闪退 | 机器没装 Python 3.10 以上，或安装时没勾 "Add Python to PATH"；一键启动脚本也会在这里报错 |
+| CV 启动报 `No Python at '...'` | `.venv` 是从别的机器拷来的，里面记的基底 Python 不存在；一键启动会自己删掉重建，手动处理就是删 `.venv` 再双击 `IT-cv\启动.bat` |
 | CV 健康检查返回 `status: down` | `models/screen_fault.onnx` 缺失或损坏，重新拷 `models/` 目录 |
 | NLP 双击后窗口闪退 | 杀毒软件拦截了 `runtime\python.exe`，加白名单后重新解压整个包 |
 | 8001 / 8002 端口被占用 | 换端口启动，并在主服务里设 `AI_CV_URL` / `AI_NLP_URL` 指向新端口 |
