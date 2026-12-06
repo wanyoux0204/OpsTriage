@@ -57,7 +57,7 @@
   - `pom.xml` — 打包时自动执行前端构建
 - **`IT-cv/`** — 截图识别服务
   - `app/` — 路由、预处理、模型加载、指标
-  - `models/` — `screen_fault.onnx` 与模型元信息
+  - `models/` — `screen_fault.onnx` 与模型元信息（模型体积较大，不随仓库分发，随本地交付包提供）
   - `dataset/` — 训练/验证图片与标注清单
   - `train.py` / `export_onnx.py` — 训练与导出脚本
   - `启动.bat` — 一键启动，首次自动建虚拟环境

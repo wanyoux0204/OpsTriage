@@ -31,6 +31,7 @@ IT-backend/src/main/resources/static/
 # ===== 训练权重与原始数据集 =====
 # 运行时用 ONNX，训练中间权重与图片不入库
 IT-cv/models/cv_model.pth
+IT-cv/models/screen_fault.onnx
 IT-cv/dataset/raw/
 IT-cv/dataset/images_resized/
 IT-cv/dataset/_smoke/
