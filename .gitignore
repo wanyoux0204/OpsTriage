@@ -15,6 +15,9 @@ IT-nlp/runtime/
 **/dist-ssr/
 IT-backend/src/main/resources/static/
 
+# ===== 旧备份（前端迁移前的独立版本，保留在本地但不入库）=====
+IT-web/
+
 # ===== 密钥与本地配置（只保留模板）=====
 **/.env
 !**/.env.example
