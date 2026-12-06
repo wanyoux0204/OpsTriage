@@ -5,7 +5,7 @@ CREATE DATABASE IF NOT EXISTS it_ticket DEFAULT CHARACTER SET utf8mb4;
 USE it_ticket;
 
 -- 用户与角色
-CREATE TABLE sys_user (
+CREATE TABLE IF NOT EXISTS sys_user (
   id          BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
   username    VARCHAR(50)  NOT NULL UNIQUE COMMENT '登录账号',
   password    VARCHAR(100) NOT NULL COMMENT 'BCrypt 加密后的密码',
@@ -19,7 +19,7 @@ CREATE TABLE sys_user (
 ) COMMENT '用户与角色';
 
 -- 工单
-CREATE TABLE ticket (
+CREATE TABLE IF NOT EXISTS ticket (
   id             BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
   ticket_no      VARCHAR(32) NOT NULL UNIQUE COMMENT '工单号 TK+日期+4位序号',
   reporter_id    BIGINT      NOT NULL COMMENT '报修人，引用 sys_user.id',
@@ -54,7 +54,7 @@ CREATE TABLE ticket (
 ) COMMENT '工单';
 
 -- 工单附件
-CREATE TABLE ticket_attachment (
+CREATE TABLE IF NOT EXISTS ticket_attachment (
   id          BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
   ticket_id   BIGINT      NOT NULL COMMENT '所属工单，引用 ticket.id',
   attach_type VARCHAR(20) NOT NULL COMMENT 'FAULT_SCREENSHOT/COMPLETION_PHOTO',
@@ -69,7 +69,7 @@ CREATE TABLE ticket_attachment (
 ) COMMENT '工单附件';
 
 -- 识别结果
-CREATE TABLE cv_result (
+CREATE TABLE IF NOT EXISTS cv_result (
   id                  BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
   ticket_id           BIGINT NOT NULL COMMENT '所属工单，引用 ticket.id',
   top1_label          VARCHAR(30)  COMMENT '第一候选类别',
@@ -96,7 +96,7 @@ CREATE TABLE cv_result (
 ) COMMENT '识别结果';
 
 -- 分派记录
-CREATE TABLE dispatch_record (
+CREATE TABLE IF NOT EXISTS dispatch_record (
   id              BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
   ticket_id       BIGINT      NOT NULL COMMENT '所属工单，引用 ticket.id',
   hit_rule        VARCHAR(30) COMMENT '命中规则编号，如 R-NET-01',
@@ -113,7 +113,7 @@ CREATE TABLE dispatch_record (
 ) COMMENT '分派记录';
 
 -- 处理记录
-CREATE TABLE handle_record (
+CREATE TABLE IF NOT EXISTS handle_record (
   id            BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
   ticket_id     BIGINT       NOT NULL COMMENT '所属工单，引用 ticket.id',
   operator_id   BIGINT       NOT NULL COMMENT '处理人',
@@ -127,7 +127,7 @@ CREATE TABLE handle_record (
 ) COMMENT '处理记录';
 
 -- 评价
-CREATE TABLE ticket_rating (
+CREATE TABLE IF NOT EXISTS ticket_rating (
   id          BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
   ticket_id   BIGINT  NOT NULL UNIQUE COMMENT '所属工单，引用 ticket.id',
   score       TINYINT NOT NULL COMMENT '评分 1-5',
@@ -139,7 +139,7 @@ CREATE TABLE ticket_rating (
 ) COMMENT '评价';
 
 -- 操作日志
-CREATE TABLE operation_log (
+CREATE TABLE IF NOT EXISTS operation_log (
   id           BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
   operator_id  BIGINT      COMMENT '操作人，登录失败时可为空',
   action_type  VARCHAR(30) NOT NULL
@@ -155,7 +155,7 @@ CREATE TABLE operation_log (
 ) COMMENT '操作日志，只增不改不删';
 
 -- 配置项
-CREATE TABLE sys_config (
+CREATE TABLE IF NOT EXISTS sys_config (
   id              BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
   config_key      VARCHAR(50)  NOT NULL UNIQUE
                   COMMENT '如 CV_CONFIDENCE_THRESHOLD / DISPATCH_RULE_NETWORK / SLA_HIGH_MINUTES',
@@ -166,20 +166,23 @@ CREATE TABLE sys_config (
   KEY idx_key (config_key)
 ) COMMENT '配置项';
 
--- 最小测试数据（口令为占位散列值，请用 /api/auth/login 前自行初始化真实 BCrypt 口令）
-INSERT INTO sys_user (username, password, real_name, employee_no, dept, role) VALUES
+-- 最小测试数据（口令为占位散列值，主服务启动时会统一初始化为 123456）
+-- 全部用 INSERT IGNORE：脚本可重复执行，已有数据不会被覆盖
+INSERT IGNORE INTO sys_user (username, password, real_name, employee_no, dept, role) VALUES
 ('zhouchenwei', '$2a$10$PLACEHOLDER', '周晨威', 'E1001', '财务部', 'REPORTER'),
 ('liwei',       '$2a$10$PLACEHOLDER', '李伟',   'E2001', '网络组', 'HANDLER'),
 ('wangqiang',   '$2a$10$PLACEHOLDER', '王强',   'E2002', '桌面运维组', 'HANDLER'),
 ('admin',       '$2a$10$PLACEHOLDER', '系统管理员', 'E9001', 'IT 运维组', 'ADMIN');
 
-INSERT INTO sys_config (config_key, config_value) VALUES
+INSERT IGNORE INTO sys_config (config_key, config_value) VALUES
 ('CV_CONFIDENCE_THRESHOLD', '0.6'),
 ('SLA_HIGH_MINUTES', '60'), ('SLA_MEDIUM_MINUTES', '240'), ('SLA_LOW_MINUTES', '1440'),
 ('DISPATCH_RULE_DEVICE', 'DESK_OPS'), ('DISPATCH_RULE_NETWORK', 'NET_OPS'),
 ('DISPATCH_RULE_ENVIRONMENT', 'LOGISTICS'), ('DISPATCH_RULE_OTHER', 'DUTY_QUEUE');
 
-INSERT INTO ticket (ticket_no, reporter_id, device_type, label_sub, category_major,
+-- 示例工单：报修人 id 用子查询取，避免和已有用户主键冲突
+INSERT IGNORE INTO ticket (ticket_no, reporter_id, device_type, label_sub, category_major,
   urgency, description, status, sla_deadline)
-VALUES ('TK20261118-0001', 1, 'PC', 'NETWORK', 'NETWORK', 'HIGH',
-  '整组电脑无法访问共享盘，弹窗提示证书错误', 'PROCESSING', '2026-11-18 18:00:00');
+SELECT 'TK20261118-0001', id, 'PC', 'NETWORK', 'NETWORK', 'HIGH',
+  '整组电脑无法访问共享盘，弹窗提示证书错误', 'PROCESSING', '2026-11-18 18:00:00'
+FROM sys_user WHERE username = 'zhouchenwei' LIMIT 1;

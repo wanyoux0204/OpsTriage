@@ -97,7 +97,7 @@ NLP 服务自带 `runtime/` 内置解释器，**不需要**另外装 Python 或 
 
 1. 检测 Java（需 17 及以上）
 2. 检测 MySQL：没运行就尝试拉起本机 MySQL 服务；需要管理员权限时会自己申请（UAC 只弹这会一次，MySQL 已在跑则完全不弹）
-3. 检测数据库账号：**首次运行让你填一次 MySQL 账号密码**，存进 `IT-backend\.env.local`（已被 `.gitignore` 排除，不会入库）。发现 `it_ticket` 库不存在，自动导入 `IT-backend\sql\it_ticket.sql`
+3. 检测数据库账号：**首次运行让你填一次 MySQL 账号密码**，存进 `IT-backend\.env.local`（已被 `.gitignore` 排除，不会入库）。随后检查 `it_ticket` 库是否**真的初始化好了**——库不存在、表不齐、或表在但一个账号都没有，都会自动导入 `IT-backend\sql\it_ticket.sql`；建表脚本是幂等的（`CREATE TABLE IF NOT EXISTS` + `INSERT IGNORE`），重复执行不会覆盖已有数据
 4. 检测 CV 运行环境：直接试跑一次依赖导入，`.venv` 缺失或来自别的机器（`No Python at ...`）就删掉重建并装 `requirements.txt` 里的 9 个包，走清华镜像，约 1–3 分钟，装好之后不再重复
 5. 检测 NLP 内置运行时（`IT-nlp\runtime\python.exe`，免安装）
 6. 检测主服务 jar：没有就用 Maven 现场构建（找到 Node.js 时连前端一起构建，产物写进 `src\main\resources\static`；没有 Node.js 时必须已有构建好的 static，否则直接提示装 Node.js）
@@ -301,6 +301,8 @@ taskkill /PID <进程号> /F
 | NLP 窗口点一下就卡住、请求不返回 | Windows 控制台的"快速编辑模式"挂起了进程，按 `Esc` 解除，或在标题栏右键→属性里关掉该选项 |
 | 改了前端页面没变化 | 单端口模式读的是 jar 里的构建产物，要重新 `npm run build` 或重新 `mvn package` |
 | 启动报数据库连接失败 | 口令不对或库没建。删掉 `IT-backend\.env.local` 重新运行 `启动.bat`，按提示重填账号口令，脚本会自动建库建表 |
+| 库已建好但登录提示"账号或密码错误" | 说明库里没有内置账号（多为上次导入中断）。重新双击 `启动.bat`，脚本会检测到"库存在但没有账号"并补导入初始数据 |
+| 用旧版本建过库，启动后接口报 `Unknown column 'urgency_source'` | 老库缺后加的列。主服务启动时会自动 `ALTER TABLE` 补齐；若没补上，重跑一次 `启动.bat` 让建表脚本补数据，或手动执行 `IT-backend\sql\it_ticket.sql`（幂等，不会覆盖数据） |
 | `启动.bat` 弹 UAC | MySQL 服务没在跑，启动它需要管理员权限；点了「是」就会继续。MySQL 已在跑时不会再弹 |
 | 主服务 120 秒没起来 | `启动.bat` 会把 `logs\backend.log` 的末尾打在窗口里，按最后那段报错处理 |
 | CV 双击后窗口闪退 | 机器没装 Python 3.10 以上，或安装时没勾 "Add Python to PATH"；一键启动脚本也会在这里报错 |

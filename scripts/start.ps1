@@ -186,26 +186,46 @@ function Ensure-Database($cfg) {
     Save-DbConfig $cfg
     Ok "数据库账号可用（$($cfg.DB_USER)@$($cfg.DB_HOST):$($cfg.DB_PORT)）"
 
-    # 库不存在就自动导入建表脚本
+    # 库不存在、表不全、或表在但没有任何账号，都算“没初始化好”，要重新导入。
+    # 建表脚本已改成幂等的（CREATE TABLE IF NOT EXISTS + INSERT IGNORE），重复导入不会覆盖已有数据。
     $cli = (Get-Command mysql).Source
-    $exists = & $cli @(Get-MysqlArgs $cfg) -N -e "SHOW DATABASES LIKE 'it_ticket';" 2>$null
-    if ([string]::IsNullOrWhiteSpace(($exists -join ''))) {
-        Warn '未发现 it_ticket 库，正在导入建表脚本……'
+    $dbExists = & $cli @(Get-MysqlArgs $cfg) -N -e "SHOW DATABASES LIKE 'it_ticket';" 2>$null
+    $needImport = [string]::IsNullOrWhiteSpace(($dbExists -join ''))
+    $reason = '未发现 it_ticket 库'
+
+    if (-not $needImport) {
+        $tableCount = & $cli @(Get-MysqlArgs $cfg) -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='it_ticket';" 2>$null
+        $userCount  = & $cli @(Get-MysqlArgs $cfg) -N -e "SELECT COUNT(*) FROM it_ticket.sys_user;" 2>$null
+        if ([string]::IsNullOrWhiteSpace(($tableCount -join '')) -or [int]$tableCount -lt 9) {
+            $needImport = $true
+            $reason = "it_ticket 库里只有 $tableCount 张表，结构不完整"
+        } elseif ([string]::IsNullOrWhiteSpace(($userCount -join '')) -or [int]$userCount -eq 0) {
+            $needImport = $true
+            $reason = 'it_ticket 库存在但没有任何账号（上次导入可能中断了）'
+        }
+    }
+
+    if ($needImport) {
+        Warn "$reason，正在导入建表脚本……"
         $sql = Join-Path $AppDir 'sql\it_ticket.sql'
         if (-not (Test-Path -LiteralPath $sql)) { Fail "找不到建表脚本：$sql" }
         $old = $env:MYSQL_PWD
         $env:MYSQL_PWD = $cfg.DB_PASSWORD
         try {
-            Get-Content -LiteralPath $sql -Encoding UTF8 | & $cli @(Get-MysqlArgs $cfg)
-            if ($LASTEXITCODE -ne 0) { throw "mysql 导入失败，退出码 $LASTEXITCODE" }
+            # 2>&1 收进变量，出错时把 mysql 的报错原样打出来，而不是只丢一句“导入失败”
+            $importOut = Get-Content -LiteralPath $sql -Encoding UTF8 | & $cli @(Get-MysqlArgs $cfg) 2>&1
+            if ($LASTEXITCODE -ne 0) {
+                $detail = ($importOut | Select-Object -Last 5) -join "`n"
+                throw "mysql 导入失败，退出码 $LASTEXITCODE`n$detail"
+            }
         } catch {
             Fail "导入建表脚本失败：$($_.Exception.Message)"
         } finally {
             $env:MYSQL_PWD = $old
         }
-        Ok 'it_ticket 库已创建'
+        Ok 'it_ticket 库已创建并写入初始数据'
     } else {
-        Ok 'it_ticket 库已存在'
+        Ok 'it_ticket 库已存在且已初始化'
     }
 }
 
