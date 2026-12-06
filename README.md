@@ -18,7 +18,7 @@
 
 ### 2. 系统组成
 
-系统由三个可独立启动的服务组成，主服务是唯一入口：
+运行起来是三个服务，**日常只用一个入口**：双击项目根目录的 `启动.bat`，它负责检测环境并按 CV → NLP → 主服务的顺序全部拉起；三个服务也能各自单独启动，用于调试，见第二部分。主服务是唯一入口：
 
 | 服务 | 端口 | 技术栈 | 职责 |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
 
 主服务通过 `/api/cv/**`、`/api/nlp/**` 把请求原样转发给两个能力服务，所以浏览器只需要访问 8080 一个端口。
 
-**两个能力服务都是可选的**：任意一个不可用，建单流程照常走完，只是对应环节标记为"降级"，由报修人手动选择类别、紧急度按中档兜底。
+**两个能力服务都是可选的**：任意一个不可用，建单流程照常走完，只是对应环节标记为"降级"，由报修人手动选择类别、紧急度按中档兜底。一键启动会把三个都带上，不用自己判断该开哪个。
 
 ### 3. 一次报修怎么走
 
@@ -135,9 +135,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1 -CheckOn
 | wangqiang | 王强 | 桌面运维组 | 处理人 |
 | admin | 系统管理员 | IT 运维组 | 管理员 |
 
-### 3. 手动启动（可选）
+### 3. 手动启动（仅调试用）
 
-想单独调试某个服务时，仍可以分开起，顺序是 CV → NLP → 主服务。
+日常不用看这一节，`启动.bat` 已经把下面三步做完了。只有在某个服务起不来、想单看它的报错时，才按 CV → NLP → 主服务的顺序分开起。
 
 **① CV 识别服务（8001）**
 
@@ -257,6 +257,8 @@ cd "D:\实训\IT保修工单系统\IT-cv"
 docker compose up -d --build
 ```
 
+容器起来之后再双击根目录 `启动.bat`：它会发现 8001 已被占用且健康检查通过，直接跳过 CV，只起 NLP 和主服务。
+
 完全离线的机器：在有 Docker 的机器上 `docker compose build` 后 `docker save -o cv-service.tar cv-service:latest`，拷过去 `docker load -i cv-service.tar`，再 `docker run -d -p 8001:8001 cv-service`。
 
 **6.4 单独调用 NLP 判定**
@@ -276,7 +278,7 @@ Invoke-RestMethod "http://127.0.0.1:8002/api/nlp/urgency" -Method Post `
 .\启动NLP服务.bat 8010
 ```
 
-主服务要跟着改：`$env:AI_NLP_URL = "http://127.0.0.1:8010"` 后再启动。CV 同理，`uvicorn app.main:app --port 8009` 启动后设 `AI_CV_URL`。
+这种换端口的玩法只适用于手动启动：主服务要跟着改 `$env:AI_NLP_URL = "http://127.0.0.1:8010"` 再启动，CV 同理（`uvicorn app.main:app --port 8009` 后设 `AI_CV_URL`）。一键启动里的端口是固定的，要改就改 `scripts\start.ps1` 顶部的 `$CvPort` / `$NlpPort` / `$AppPort`。
 
 ### 7. 停止
 
