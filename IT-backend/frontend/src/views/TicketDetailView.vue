@@ -127,6 +127,8 @@ const dispatchBasisText = computed(() => {
     ? `${handler}${dept && !['待分派', '—'].includes(dept) ? `（${dept}）` : ''}`
     : ''
   if (!hasHandler) {
+    // 已撤销的工单不会再派单，不能沿用“等待管理员派单”的文案
+    if (ticket.value.status === 'CANCELLED') return '工单已撤销，未进入派单流程'
     const targetDept = ticket.value.targetDept
     return targetDept && targetDept !== '待分派'
       ? `目标部门 ${targetDept} 暂无可用处理人，等待管理员派单`

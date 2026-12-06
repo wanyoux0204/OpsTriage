@@ -15,6 +15,13 @@ spring:
       resolve-lazily: true
       max-file-size: 5MB
       max-request-size: 15MB
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          # 重新构建后 index.html 必须重新校验，否则浏览器会拿旧哈希的静态资源包，
+          # 出现“改完代码页面没变”的假象；带哈希的 /assets 仍靠 ETag 走 304
+          no-cache: true
 
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml

@@ -30,7 +30,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
         SysUser user = authService.findByToken(token);
         if (user == null) {
-            throw new BizException(ErrorCode.FORBIDDEN, "未登录或登录已过期");
+            throw new BizException(ErrorCode.UNAUTHORIZED, "未登录或登录已过期");
         }
         UserContext.set(user, token);
         return true;

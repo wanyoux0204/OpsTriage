@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { ERROR_CODE_MESSAGES } from '@/constants/ticket'
-import { TOKEN_KEY } from '@/constants/auth'
+import { TOKEN_KEY, ROLE_KEY, USER_KEY } from '@/constants/auth'
 
 /**
  * 统一请求实例。
@@ -34,6 +34,20 @@ function resolveErrorMessage(payload) {
   )
 }
 
+/**
+ * 登录态失效统一处理：清掉本地会话并回到登录页，避免每个页面各自展示一条 403 报错。
+ * 用整页跳转而不是 router，避免 request.js 反向依赖路由模块。
+ */
+function redirectToLogin() {
+  sessionStorage.removeItem(TOKEN_KEY)
+  sessionStorage.removeItem(ROLE_KEY)
+  sessionStorage.removeItem(USER_KEY)
+  const { pathname, search, hash } = window.location
+  if (pathname.startsWith('/login')) return
+  const redirect = encodeURIComponent(`${pathname}${search}${hash}`)
+  window.location.replace(`/login?redirect=${redirect}`)
+}
+
 service.interceptors.response.use(
   (response) => {
     const body = response.data
@@ -43,6 +57,11 @@ service.interceptors.response.use(
     }
     if (body.code === 0) {
       return body.data
+    }
+    if (body.errCode === 'UNAUTHORIZED' || body.code === 4003) {
+      ElMessage.warning('登录已过期，请重新登录')
+      redirectToLogin()
+      return Promise.reject(Object.assign(new Error('登录已过期'), { payload: body, toastShown: true }))
     }
     const message = resolveErrorMessage(body)
     const suffix = body.code === 5001 && body.requestId ? `（错误号 ${body.requestId}）` : ''
@@ -56,7 +75,9 @@ service.interceptors.response.use(
   (error) => {
     const status = error.response?.status
     const body = error.response?.data
-    let message = body?.message
+    // 后端把未登录/过期报成 401 + code 4003，这里按 payload 判断，避免误当普通越权
+    const unauthorized = status === 401 || body?.errCode === 'UNAUTHORIZED' || body?.code === 4003
+    let message = body && typeof body === 'object' && 'code' in body ? resolveErrorMessage(body) : ''
 
     if (!message) {
       if (status === 401) message = '登录状态已失效，请重新登录'
@@ -67,7 +88,14 @@ service.interceptors.response.use(
       else message = '网络异常，请检查网络后重试'
     }
 
-    ElMessage.error(message)
+    // 页面常直接展示 error.message，这里同步成可读文案，避免出现 axios 的英文原文
+    error.message = message
+    if (unauthorized) {
+      ElMessage.warning('登录已过期，请重新登录')
+      redirectToLogin()
+    } else {
+      ElMessage.error(message)
+    }
     error.toastShown = true
     return Promise.reject(error)
   },

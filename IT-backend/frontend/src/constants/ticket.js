@@ -96,6 +96,7 @@ export const ERROR_CODE_MESSAGES = {
   STATE_TRANSITION_INVALID: '当前状态不允许该操作',
   RETURN_LIMIT_EXCEEDED: '退回次数已达上限',
   FORBIDDEN: '无权限访问该资源',
+  UNAUTHORIZED: '登录已过期，请重新登录',
   ACCOUNT_DISABLED: '账号已停用',
   INTERNAL_ERROR: '服务内部错误',
   1001: '参数校验失败',
@@ -107,6 +108,7 @@ export const ERROR_CODE_MESSAGES = {
   3002: '退回次数已达上限',
   4001: '无权限访问该资源',
   4002: '账号已停用',
+  4003: '登录已过期，请重新登录',
   5001: '服务内部错误',
 }
 

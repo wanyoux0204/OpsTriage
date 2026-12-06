@@ -15,6 +15,7 @@ public enum ErrorCode {
     STATE_TRANSITION_INVALID(3001, "状态流转非法"),
     RETURN_LIMIT_EXCEEDED(3002, "退回次数已达上限"),
     FORBIDDEN(4001, "无权限或越权访问"),
+    UNAUTHORIZED(4003, "未登录或登录已过期"),
     ACCOUNT_DISABLED(4002, "账号已停用"),
     INTERNAL_ERROR(5001, "服务内部错误");
 

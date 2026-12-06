@@ -23,7 +23,7 @@ public final class UserContext {
     public static SysUser require() {
         SysUser user = USER.get();
         if (user == null) {
-            throw new BizException(ErrorCode.FORBIDDEN, "未登录或登录已过期");
+            throw new BizException(ErrorCode.UNAUTHORIZED, "未登录或登录已过期");
         }
         return user;
     }

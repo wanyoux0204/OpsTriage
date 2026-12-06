@@ -45,7 +45,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BizException.class)
     public ResponseEntity<Result<?>> handleBiz(BizException e) {
-        int status = e.getErrorCode() == ErrorCode.FORBIDDEN ? 403 : 200;
+        // 未登录/会话过期返 401，前端据此清会话回登录页；普通越权返 403
+        int status = switch (e.getErrorCode()) {
+            case UNAUTHORIZED -> 401;
+            case FORBIDDEN -> 403;
+            default -> 200;
+        };
         return ResponseEntity.status(status).body(Result.fail(e.getErrorCode(), e.getMessage()));
     }
 
