@@ -1,0 +1,1 @@
+{"code":0,"errCode":"SUCCESS","message":"ok","data":{"intent":"I04","intent_zh":"咨询询问","urgency":"LOW","urgency_zh":"低","keywords":["多久"],"reason":"命中低优先词“多久”，判定为低","source":"RULE","cost_ms":0},"requestId":"req-1414cd3f"}

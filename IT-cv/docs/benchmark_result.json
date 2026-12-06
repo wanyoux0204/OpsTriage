@@ -1,0 +1,14 @@
+{
+  "requests": 50,
+  "success": 50,
+  "success_rate": 1.0,
+  "error_rate": 0.0,
+  "avg_ms": 163.3,
+  "p50_ms": 116.1,
+  "p90_ms": 122.3,
+  "p95_ms": 148.5,
+  "max_ms": 2426.5,
+  "model_infer_avg_ms": 110.8,
+  "image": "dataset/raw\\ACCOUNT\\account_0001.jpg",
+  "fail_samples": []
+}

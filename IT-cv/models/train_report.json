@@ -1,0 +1,400 @@
+{
+  "model": "resnet18-fc",
+  "labels": [
+    "SYSTEM_CRASH",
+    "APP_ERROR",
+    "NETWORK",
+    "PRINTER",
+    "DISK",
+    "ACCOUNT",
+    "HARDWARE",
+    "OTHER"
+  ],
+  "train_size": 576,
+  "val_size": 144,
+  "val_ratio": 0.2,
+  "seed": 42,
+  "epochs": 40,
+  "batch_size": 32,
+  "lr": 0.002,
+  "pretrained": true,
+  "feature_cache": true,
+  "val_accuracy": 1.0,
+  "per_class": {
+    "SYSTEM_CRASH": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "APP_ERROR": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "NETWORK": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "PRINTER": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "DISK": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "ACCOUNT": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "HARDWARE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "OTHER": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 32
+    }
+  },
+  "confusion_matrix": [
+    [
+      16,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      16,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      16,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      16,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      16,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      16,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      16,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      32
+    ]
+  ],
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.5236,
+      "train_acc": 0.3594,
+      "val_acc": 0.4514
+    },
+    {
+      "epoch": 2,
+      "loss": 0.8301,
+      "train_acc": 0.7292,
+      "val_acc": 0.8542
+    },
+    {
+      "epoch": 3,
+      "loss": 0.6059,
+      "train_acc": 0.8594,
+      "val_acc": 0.8958
+    },
+    {
+      "epoch": 4,
+      "loss": 0.5275,
+      "train_acc": 0.9201,
+      "val_acc": 0.9097
+    },
+    {
+      "epoch": 5,
+      "loss": 0.3024,
+      "train_acc": 0.9427,
+      "val_acc": 0.9167
+    },
+    {
+      "epoch": 6,
+      "loss": 0.3481,
+      "train_acc": 0.9531,
+      "val_acc": 0.9375
+    },
+    {
+      "epoch": 7,
+      "loss": 0.2197,
+      "train_acc": 0.9688,
+      "val_acc": 0.9514
+    },
+    {
+      "epoch": 8,
+      "loss": 0.1829,
+      "train_acc": 0.9774,
+      "val_acc": 0.9583
+    },
+    {
+      "epoch": 9,
+      "loss": 0.2977,
+      "train_acc": 0.9757,
+      "val_acc": 0.9583
+    },
+    {
+      "epoch": 10,
+      "loss": 0.213,
+      "train_acc": 0.9774,
+      "val_acc": 0.9653
+    },
+    {
+      "epoch": 11,
+      "loss": 0.1954,
+      "train_acc": 0.9826,
+      "val_acc": 0.9792
+    },
+    {
+      "epoch": 12,
+      "loss": 0.1855,
+      "train_acc": 0.9878,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 13,
+      "loss": 0.1406,
+      "train_acc": 0.9896,
+      "val_acc": 0.9722
+    },
+    {
+      "epoch": 14,
+      "loss": 0.1342,
+      "train_acc": 0.9896,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 15,
+      "loss": 0.0836,
+      "train_acc": 0.9896,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 16,
+      "loss": 0.1315,
+      "train_acc": 0.9931,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 17,
+      "loss": 0.1164,
+      "train_acc": 0.9965,
+      "val_acc": 0.9653
+    },
+    {
+      "epoch": 18,
+      "loss": 0.129,
+      "train_acc": 0.9948,
+      "val_acc": 0.9861
+    },
+    {
+      "epoch": 19,
+      "loss": 0.0493,
+      "train_acc": 0.9931,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 20,
+      "loss": 0.1016,
+      "train_acc": 0.9965,
+      "val_acc": 0.9653
+    },
+    {
+      "epoch": 21,
+      "loss": 0.0586,
+      "train_acc": 1.0,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 22,
+      "loss": 0.0944,
+      "train_acc": 0.9983,
+      "val_acc": 0.9861
+    },
+    {
+      "epoch": 23,
+      "loss": 0.045,
+      "train_acc": 0.9983,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 24,
+      "loss": 0.0547,
+      "train_acc": 1.0,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 25,
+      "loss": 0.0691,
+      "train_acc": 1.0,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 26,
+      "loss": 0.0493,
+      "train_acc": 1.0,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 27,
+      "loss": 0.0394,
+      "train_acc": 1.0,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 28,
+      "loss": 0.0575,
+      "train_acc": 1.0,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 29,
+      "loss": 0.0385,
+      "train_acc": 1.0,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 30,
+      "loss": 0.061,
+      "train_acc": 1.0,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 31,
+      "loss": 0.0402,
+      "train_acc": 1.0,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 32,
+      "loss": 0.0323,
+      "train_acc": 1.0,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 33,
+      "loss": 0.048,
+      "train_acc": 1.0,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 34,
+      "loss": 0.0403,
+      "train_acc": 1.0,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 35,
+      "loss": 0.0345,
+      "train_acc": 1.0,
+      "val_acc": 0.9931
+    },
+    {
+      "epoch": 36,
+      "loss": 0.0131,
+      "train_acc": 1.0,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 37,
+      "loss": 0.039,
+      "train_acc": 1.0,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 38,
+      "loss": 0.0233,
+      "train_acc": 1.0,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 39,
+      "loss": 0.0409,
+      "train_acc": 1.0,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 40,
+      "loss": 0.0236,
+      "train_acc": 1.0,
+      "val_acc": 1.0
+    }
+  ],
+  "p95_latency_ms": 7,
+  "trained_at": "2026-11-19T11:55:45",
+  "dataset_dir": "dataset\\raw"
+}

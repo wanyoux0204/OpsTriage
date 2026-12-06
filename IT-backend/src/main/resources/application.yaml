@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: it-ticket-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/it_ticket?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:password}
+  servlet:
+    multipart:
+      # 合并后 /api/cv 的 multipart 请求需要按原始流转发给 CV 服务，
+      # 延迟解析才能保证代理读取到未消费的请求体；文件上传接口仍按需解析 part
+      resolve-lazily: true
+      max-file-size: 5MB
+      max-request-size: 15MB
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+cv:
+  base-url: ${AI_CV_URL:http://127.0.0.1:8001}
+
+nlp:
+  base-url: ${AI_NLP_URL:http://127.0.0.1:8002}
+
+app:
+  upload-dir: ${UPLOAD_DIR:./uploads}

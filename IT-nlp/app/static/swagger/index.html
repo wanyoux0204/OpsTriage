@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NLP Service · 接口文档</title>
+<link rel="stylesheet" href="/static/swagger/swagger-ui.css">
+<link rel="icon" href="/static/swagger/favicon-32x32.png">
+<style>
+body { margin: 0; background: #fafafa; }
+#offline-hint { font: 13px/1.6 -apple-system, "Segoe UI", sans-serif; color: #555;
+  padding: 10px 16px; background: #fffbe6; border-bottom: 1px solid #ffe58f; }
+</style>
+</head>
+<body>
+<div id="offline-hint">接口文档前端资源已本地化（swagger-ui-dist 5.36.0），无需访问外网 CDN。</div>
+<div id="swagger-ui"></div>
+<script src="/static/swagger/swagger-ui-bundle.js"></script>
+<script>
+window.ui = SwaggerUIBundle({
+  url: '/openapi.json',
+  dom_id: '#swagger-ui',
+  layout: 'BaseLayout',
+  deepLinking: true,
+  showExtensions: true,
+  showCommonExtensions: true,
+  presets: [SwaggerUIBundle.presets.apis, SwaggerUIBundle.SwaggerUIStandalonePreset],
+  oauth2RedirectUrl: window.location.origin + '/docs/oauth2-redirect'
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"code":0,"errCode":"SUCCESS","message":"ok","data":{"urgency":"MEDIUM","urgency_zh":"中","intent":"I01","intent_zh":"设备报修","keywords":["卡纸"],"source":"RULE","basis":{"rule_ids":["R-URG-MED"],"hit_words":["卡纸"],"scope":"UNKNOWN","keyword_version":"v1.3","reason":"命中故障特征词“卡纸”，判定为中"},"cost_ms":0},"requestId":"req-f04d4c16"}

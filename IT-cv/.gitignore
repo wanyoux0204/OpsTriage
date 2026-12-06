@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.idea/
+.vscode/
+logs/
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 本地配置，不入库（保留 .env.example 作为模板）
+.env
+
+# 数据集中间产物（原始数据与清单按交付要求单独打包）
+dataset/images_resized/
+dataset/_smoke/
+# 运行时收集的人工修正样本（含真实截图，可能含个人信息，不入库）
+dataset/feedback/

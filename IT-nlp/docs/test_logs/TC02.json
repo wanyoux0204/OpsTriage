@@ -1,0 +1,1 @@
+{"code":0,"errCode":"SUCCESS","message":"ok","data":{"urgency":"HIGH","urgency_zh":"高","intent":"I02","intent_zh":"网络故障","keywords":["断网"],"source":"RULE","basis":{"rule_ids":["R-URG-MED","R-SCOPE-ALL"],"hit_words":["断网"],"scope":"ALL","keyword_version":"v1.3","reason":"命中故障特征词“断网”，影响范围为全员（命中“整栋”），判定为高"},"cost_ms":0},"requestId":"req-dfb4f51f"}

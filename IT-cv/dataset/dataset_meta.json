@@ -1,0 +1,18 @@
+{
+  "source": "synthetic_demo",
+  "generator": "tools/make_demo_dataset.py",
+  "seed": 42,
+  "per_class": 80,
+  "extra_other": 80,
+  "classes": [
+    "SYSTEM_CRASH",
+    "APP_ERROR",
+    "NETWORK",
+    "PRINTER",
+    "DISK",
+    "ACCOUNT",
+    "HARDWARE",
+    "OTHER"
+  ],
+  "note": "合成数据仅用于跑通训练与接口链路，真实数据请替换 dataset/raw 下同名目录"
+}

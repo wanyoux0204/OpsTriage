@@ -1,0 +1,1 @@
+{"code":0,"errCode":"SUCCESS","message":"ok","data":{"urgency":"HIGH","urgency_zh":"高","intent":"I03","intent_zh":"环境与配套","keywords":["打火花"],"source":"RULE","basis":{"rule_ids":["R-URG-STRONG","R-SCOPE-MULTI"],"hit_words":["打火花"],"scope":"MULTI","keyword_version":"v1.3","reason":"命中强信号词“打火花”，影响范围为多人（命中“整排”），判定为高"},"cost_ms":0},"requestId":"req-b76eafaf"}

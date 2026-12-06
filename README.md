@@ -1,0 +1,294 @@
+# IT 运维支持工单智能处理系统
+
+把"打电话、群里喊一声"的报修，改成"**一张故障截图 + 一段 50 字描述**"：系统自动识别故障类别、判定紧急度、分派到对应部门，处理过程全程留痕，最终由报修人评价归档。
+
+---
+
+## 一、项目概况
+
+### 1. 为什么做这个
+
+单位内部的 IT 报修长期靠口头转述，带来三个问题：
+
+- **信息不完整**：报错弹窗、停止代码、断网提示在转述中丢失，受理人要反复追问
+- **优先级不明**：多人同时报修时没有统一依据，无法决定先处理谁
+- **过程不可追溯**：没有统一编号，处理过程与责任边界都没有记录
+
+本系统用图像分类解决"故障是什么"，用文本分析解决"有多急"，用状态机解决"谁在什么时候做了什么"。
+
+### 2. 系统组成
+
+系统由三个可独立启动的服务组成，主服务是唯一入口：
+
+| 服务 | 端口 | 技术栈 | 职责 |
+| --- | --- | --- | --- |
+| 主服务 `IT-backend` | 8080 | Spring Boot 4 + MyBatis-Plus + MySQL 8 | 工单全流程、用户与权限、配置、日志、附件；前端页面也由它一起提供 |
+| CV 识别服务 `IT-cv` | 8001 | FastAPI + ONNX Runtime（ResNet18） | 截图 → 8 个细标签之一 + 置信度 + Top-3 候选 |
+| NLP 判定服务 `IT-nlp` | 8002 | FastAPI + 规则词表 + DeepSeek | 描述文本 → 紧急度（低/中/高）+ 意图 + 判定依据 |
+
+主服务通过 `/api/cv/**`、`/api/nlp/**` 把请求原样转发给两个能力服务，所以浏览器只需要访问 8080 一个端口。
+
+**两个能力服务都是可选的**：任意一个不可用，建单流程照常走完，只是对应环节标记为"降级"，由报修人手动选择类别、紧急度按中档兜底。
+
+### 3. 一次报修怎么走
+
+1. 报修人上传故障截图、填写不超过 50 字的描述
+2. CV 服务给出类别与置信度；置信度低于 0.6 时提示"建议人工确认"，报修人可以改选
+3. NLP 服务结合描述和受影响范围判定紧急度，据此生成 SLA 截止时间（高 60 分钟 / 中 4 小时 / 低 24 小时）
+4. 按类别自动分派：设备类→桌面运维组、网络类→网络组、环境类→后勤支持、其他→值班网管队列；具体分给该部门当前在办工单最少的处理人，部门没人就进待受理池
+5. 处理人受理 → 处理 → 提交结果（可附最多 3 张完工照片）→ 报修人评价；每一步都写入操作日志，在详情页汇总成流转时间线
+
+### 4. 三类角色
+
+| 角色 | 能做什么 |
+| --- | --- |
+| 报修人 REPORTER | 提交报修、查看本人工单、受理前撤销、完成后评价 |
+| 处理人 HANDLER | 受理分派给本人或本组的工单、退回报修人（最多 2 次）、提交处理结果 |
+| 管理员 ADMIN | 查看全部工单、改派、关闭工单、维护阈值与分派规则、查日志、管账号 |
+
+### 5. 目录结构
+
+- **`IT-backend/`** — 主服务，后端与内嵌前端
+  - `src/main/java/com/itops/ticket/` — controller / service / mapper / entity
+  - `frontend/` — Vue 3 源码，构建产物写入 `src/main/resources/static/`
+  - `src/main/resources/static/` — 前端构建产物，随 jar 一起打包
+  - `sql/it_ticket.sql` — 建库建表与初始数据
+  - `uploads/` — 附件目录，运行后生成
+  - `pom.xml` — 打包时自动执行前端构建
+- **`IT-cv/`** — 截图识别服务
+  - `app/` — 路由、预处理、模型加载、指标
+  - `models/` — `screen_fault.onnx` 与模型元信息
+  - `dataset/` — 训练/验证图片与标注清单
+  - `train.py` / `export_onnx.py` — 训练与导出脚本
+  - `启动.bat` — 一键启动，首次自动建虚拟环境
+- **`IT-nlp/`** — 紧急度判定服务
+  - `app/` — 七个接口、规则内核、Prompt、指标
+  - `corpus/` — 语料与评测集
+  - `runtime/` — 内置 Python，无需另装环境
+  - `启动NLP服务.bat` — 一键启动
+- **`IT-web/`** — 前端迁移前的独立版本，旧备份，确认不需要可直接删除
+- **`README.md`** — 本文件，项目唯一的说明与使用文档
+
+---
+
+## 二、使用方法
+
+### 1. 环境要求
+
+| 依赖 | 版本 | 说明 |
+| --- | --- | --- |
+| JDK | 17 及以上 | 主服务运行 / 构建 |
+| Node.js | ^20.19.0 或 >=22.12.0 | 只有改前端、重新打包时才需要 |
+| MySQL | 8.0 | 主服务数据库 |
+| Python | 3.12 | CV 服务首次启动自动建虚拟环境 |
+| 浏览器 | Chrome / Edge 新版 | 系统界面 |
+
+NLP 服务自带 `runtime/` 内置解释器，**不需要**另外装 Python 或 conda；NLP 免安装包与 CV 启动脚本都只支持 **Windows 64 位**。CV 也可以用 Docker 启动，见 6.3。
+
+### 2. 准备数据库
+
+先建库建表（PowerShell 不支持 `<` 重定向，用 `cmd /c` 包一层；也可以用 Navicat / Workbench 直接导入）：
+
+```powershell
+cd "D:\实训\IT保修工单系统\IT-backend\sql"
+cmd /c "mysql -u root -p < it_ticket.sql"
+```
+
+脚本默认创建 `it_ticket` 库（utf8mb4），并写入 9 张业务表、4 个初始账号和 8 项默认配置。
+
+主服务默认连接 `localhost:3306/it_ticket`，账号 `root` / 口令 `password`。如果你的环境不同，用环境变量覆盖，不必改代码：
+
+```powershell
+$env:DB_URL      = "jdbc:mysql://localhost:3306/it_ticket?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+$env:DB_USER     = "root"
+$env:DB_PASSWORD = "你的密码"
+```
+
+初始账号（建表脚本里的口令是占位值，主服务首次启动会统一初始化为 `123456`；若你已改过密码，以实际为准）：
+
+| 账号 | 姓名 | 部门 | 角色 |
+| --- | --- | --- | --- |
+| zhouchenwei | 周晨威 | 财务部 | 报修人 |
+| liwei | 李伟 | 网络组 | 处理人 |
+| wangqiang | 王强 | 桌面运维组 | 处理人 |
+| admin | 系统管理员 | IT 运维组 | 管理员 |
+
+### 3. 启动服务
+
+按 CV → NLP → 主服务的顺序启动，三个窗口都别关。
+
+**① CV 识别服务（8001）**
+
+```powershell
+cd "D:\实训\IT保修工单系统\IT-cv"
+.\启动.bat
+```
+
+首次运行会自动创建 `.venv` 并安装依赖，约 1–2 分钟；之后再运行会直接启动。也可以手动启动：
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8001
+```
+
+**② NLP 判定服务（8002）**
+
+```powershell
+cd "D:\实训\IT保修工单系统\IT-nlp"
+.\启动NLP服务.bat
+```
+
+密钥配在 `.env`（`DEEPSEEK_API_KEY`）。**不配也能启动**：规则判不出的句子会按"中"兜底，只有极少数口语化描述会走不到模型。
+
+**③ 主服务（8080）**
+
+已经有打好的包，直接跑：
+
+```powershell
+cd "D:\实训\IT保修工单系统\IT-backend"
+java -jar target\it-ticket-backend-0.0.1-SNAPSHOT.jar
+```
+
+改过代码要重新打包（`package` 会自动构建前端，机器上没 Node 时加 `-Dfrontend.skip=true` 只构建后端）：
+
+```powershell
+.\mvnw.cmd clean package -DskipTests
+```
+
+开发时想改前端即时生效，就前后端各起一个进程，浏览器访问 5173：
+
+```powershell
+# 窗口 1
+.\mvnw.cmd spring-boot:run
+# 窗口 2
+cd frontend
+npm install
+npm run dev
+```
+
+### 4. 打开系统
+
+浏览器访问 **http://localhost:8080**，用上表账号登录。页面右上角显示当前登录人与角色，切换账号前先点"退出"。
+
+### 5. 日常操作
+
+**报修人**
+
+1. 进入"提交报修"，上传截图（jpg/png，≤5 MB，一次一张），填写描述（≤50 字）
+2. 核对识别结果：类别不符可在"确认类别"下拉框改选；置信度低于阈值时页面会提示先确认
+3. 点"提交报修"，弹窗显示工单号、状态和处理人
+4. 在"工单列表"跟踪进度；处理完成可打 1–5 分评价；受理前可撤销
+
+**处理人**
+
+1. 列表里能看到"分派给本人的工单"和"本部门负责类别的待受理工单"
+2. 待受理工单点"受理"即抢单成功（多人同时点只有一人成功，其他人会提示刷新）
+3. 判断不属于本组职责，可"退回"并填写原因，退回最多 2 次，退回后回到共享池
+4. 处理完提交处理结果，填写处理意见，可附最多 3 张完工照片
+
+**管理员**
+
+- 工单详情可改派处理人（改派后状态回到"已分派"，需被指派人重新受理）
+- 待受理 / 已分派 / 处理中阶段可强制关闭，必须填写原因
+- "后台配置"维护采信阈值、三档 SLA 时限、四大类的分派部门——**只对新工单生效**
+- "操作日志"按操作人、对象类型、时间段查询；"用户与权限"管理账号与角色
+
+### 6. 验证与单独调试
+
+**6.1 三个服务是否活着**
+
+```powershell
+curl.exe http://127.0.0.1:8001/api/cv/health
+curl.exe http://127.0.0.1:8002/api/nlp/health
+curl.exe http://127.0.0.1:8080/api/auth/login --json '{"username":"admin","password":"123456"}'
+```
+
+两个能力服务都带 Swagger 页面，可以直接上传图片、贴文本调试，不用经过主服务：`http://127.0.0.1:8001/docs`、`http://127.0.0.1:8002/docs`。
+
+**6.2 单独调用 CV 识别**
+
+浏览器打开 `http://127.0.0.1:8001/docs`，展开 `POST /api/cv/predict` → Try it out → 选一张 jpg/png（≤5 MB）→ Execute。或者命令行：
+
+```powershell
+cd "D:\实训\IT保修工单系统\IT-cv"
+curl.exe -X POST "http://127.0.0.1:8001/api/cv/predict" -F "file=@dataset/raw/NETWORK/network_0001.jpg"
+```
+
+返回的 `data` 字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| `label` / `label_zh` | 细标签与中文名，如 `PRINTER` / 打印故障 |
+| `category_major` | 四大类 DEVICE / NETWORK / OTHER |
+| `confidence` | 置信度 0–1 |
+| `decision` | `AUTO_ACCEPT` 可直接采信；`WAIT_CONFIRM` 需人工确认；`NON_FAULT` 非故障图 |
+| `need_confirm` | 置信度低于阈值时为 true，页面应提示人工确认 |
+| `top3` | 前三候选，供人工改选 |
+| `cost_ms` | 本次推理耗时（毫秒） |
+
+拿 `dataset/raw/NETWORK/network_0001.jpg` 自测，应返回 `NETWORK`、置信度约 0.8；传一个 pdf 或 txt 应返回 `code=1002`，提示格式不支持。
+
+**6.3 用 Docker 启动 CV（不用装 Python）**
+
+```powershell
+cd "D:\实训\IT保修工单系统\IT-cv"
+docker compose up -d --build
+```
+
+完全离线的机器：在有 Docker 的机器上 `docker compose build` 后 `docker save -o cv-service.tar cv-service:latest`，拷过去 `docker load -i cv-service.tar`，再 `docker run -d -p 8001:8001 cv-service`。
+
+**6.4 单独调用 NLP 判定**
+
+```powershell
+$body  = '{"text":"打印机卡纸了，急着打报销单","affectedScope":"SINGLE"}'
+$bytes = [Text.Encoding]::UTF8.GetBytes($body)
+Invoke-RestMethod "http://127.0.0.1:8002/api/nlp/urgency" -Method Post `
+  -ContentType "application/json; charset=utf-8" -Body $bytes
+```
+
+返回 `urgency`（低/中/高）、`source`（`RULE` 规则 / `MODEL` 大模型 / `FALLBACK` 兜底）、`basis.reason`（判定依据）和 `keywords`。中文在 Windows PowerShell 5.1 里可能显示乱码，用 PowerShell 7 或直接看 Swagger 页面。
+
+端口被占用时可以换端口，不传则默认 8002：
+
+```powershell
+.\启动NLP服务.bat 8010
+```
+
+主服务要跟着改：`$env:AI_NLP_URL = "http://127.0.0.1:8010"` 后再启动。CV 同理，`uvicorn app.main:app --port 8009` 启动后设 `AI_CV_URL`。
+
+### 7. 停止
+
+三个窗口分别按 `Ctrl + C`。端口被占用时：
+
+```powershell
+netstat -ano | findstr :8080
+taskkill /PID <进程号> /F
+```
+
+### 8. 常见问题
+
+| 现象 | 原因与处理 |
+| --- | --- |
+| 提交报修提示"识别服务暂时不可用" | 8001 没启动。可以手动选类别后继续提交，不影响建单 |
+| 详情页紧急度显示"自动判定不可用" | 8002 没启动，或 `.env` 里没配 DeepSeek 密钥；工单按"中"档建单 |
+| NLP 窗口点一下就卡住、请求不返回 | Windows 控制台的"快速编辑模式"挂起了进程，按 `Esc` 解除，或在标题栏右键→属性里关掉该选项 |
+| 改了前端页面没变化 | 单端口模式读的是 jar 里的构建产物，要重新 `npm run build` 或重新 `mvn package` |
+| 启动报数据库连接失败 | 检查 MySQL 是否运行、`it_ticket` 库是否已建、`DB_PASSWORD` 是否正确 |
+| CV 双击后窗口闪退 | 机器没装 Python 3.12 或安装时没勾 "Add Python to PATH"；改用 `docker compose up -d --build` |
+| CV 启动报 `No Python at '...'` | `.venv` 是从别的机器拷来的，里面记的基底 Python 不存在；删掉 `.venv` 目录再双击 `启动.bat` 重建 |
+| CV 健康检查返回 `status: down` | `models/screen_fault.onnx` 缺失或损坏，重新拷 `models/` 目录 |
+| NLP 双击后窗口闪退 | 杀毒软件拦截了 `runtime\python.exe`，加白名单后重新解压整个包 |
+| 8001 / 8002 端口被占用 | 换端口启动，并在主服务里设 `AI_CV_URL` / `AI_NLP_URL` 指向新端口 |
+| 识别类别和实际不符 | 模型目前只在演示数据上训练，真实截图会有偏差；按页面提示人工确认类别后再提交，改选样本可通过 `/api/cv/feedback` 回流 |
+| 附件在哪 | 默认存在 `IT-backend/uploads/`，可用 `UPLOAD_DIR` 改 |
+
+### 9. 可选配置
+
+| 配置 | 环境变量 | 默认值 |
+| --- | --- | --- |
+| 数据库地址 | `DB_URL` | `jdbc:mysql://localhost:3306/it_ticket?...` |
+| 数据库账号 / 口令 | `DB_USER` / `DB_PASSWORD` | `root` / `password` |
+| CV 服务地址 | `AI_CV_URL` | `http://127.0.0.1:8001` |
+| NLP 服务地址 | `AI_NLP_URL` | `http://127.0.0.1:8002` |
+| 附件目录 | `UPLOAD_DIR` | `./uploads` |
+
+前端 `.env.development` / `.env.production` 里的 `VITE_USE_MOCK` 置为 `true` 时，页面走本地演示数据，不需要后端即可浏览界面。

@@ -1,0 +1,163 @@
+===== A1 login reporter : Post http://127.0.0.1:8080/api/auth/login
+{
+  "code": 0,
+  "data": {
+    "token": "7dccab82e8a64c3784bebd1e47a315fb",
+    "userId": 1,
+    "realName": "周晨威",
+    "role": "REPORTER",
+    "dept": "财务部"
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-00228e2a"
+}
+===== A2 login handler : Post http://127.0.0.1:8080/api/auth/login
+{
+  "code": 0,
+  "data": {
+    "token": "1a51e692f4f74ef8855fa25b1848f2f6",
+    "userId": 2,
+    "realName": "李伟",
+    "role": "HANDLER",
+    "dept": "IT 运维组"
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-0d38836f"
+}
+===== A3 login admin : Post http://127.0.0.1:8080/api/auth/login
+{
+  "code": 0,
+  "data": {
+    "token": "c554375befd74aabb05bc730dd016f71",
+    "userId": 3,
+    "realName": "系统管理员",
+    "role": "ADMIN",
+    "dept": "IT 运维组"
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-3540e153"
+}
+===== A4 file upload png
+{"code":0,"data":{"fileId":"F202611200001","signedUrl":"/api/file/F202611200001","size":70},"errCode":"SUCCESS","message":"ok","requestId":"req-3d071b43"}
+===== A5 file upload txt (should fail)
+{"code":1002,"data":null,"errCode":"FILE_INVALID","message":"仅支持 jpg/png，且不超过 5MB","requestId":"req-25bec9e4"}
+===== A6 create with fileId : Post http://127.0.0.1:8080/api/ticket/create
+{
+  "code": 0,
+  "data": {
+    "ticketNo": "TK20261120-0003",
+    "status": "ASSIGNED",
+    "category": "DEVICE",
+    "urgency": "MEDIUM",
+    "dispatch": {
+      "rule": "R-DEV-01",
+      "dept": "桌面运维组",
+      "handler": "李伟"
+    },
+    "slaDeadline": "2026-11-20T13:19:21+08:00",
+    "cv": {
+      "degraded": true,
+      "reviewStatus": "NONE",
+      "label": "",
+      "top3": [],
+      "confidence": 0
+    }
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-b2b1fd1b"
+}
+TICKET_NO=TK20261120-0003
+===== A7 detail : Get http://127.0.0.1:8080/api/ticket/TK20261120-0003
+{
+  "code": 0,
+  "data": {
+    "ticketNo": "TK20261120-0003",
+    "labelSub": null,
+    "category": "DEVICE",
+    "urgency": "MEDIUM",
+    "description": "会议室投影仪无法投屏，提示无信号",
+    "status": "ASSIGNED",
+    "statusText": "已分派",
+    "deviceType": "投影仪",
+    "reporterId": 1,
+    "handlerId": 2,
+    "acceptTime": null,
+    "finishTime": null,
+    "slaDeadline": "2026-11-20T13:19:22+08:00",
+    "returnCount": 0,
+    "isOverdue": 0,
+    "createTime": "2026-11-20T09:19:22+08:00",
+    "cvResult": {
+      "top1Label": null,
+      "top1Prob": null,
+      "top2Label": null,
+      "top2Prob": null,
+      "top3Label": null,
+      "top3Prob": null,
+      "confidence": null,
+      "finalLabel": null,
+      "reviewStatus": "NONE",
+      "degraded": 1,
+      "isNonfault": 0,
+      "modelVersion": null,
+      "costMs": 29
+    },
+    "attachments": [
+      {
+        "attachType": "FAULT_SCREENSHOT",
+        "objectKey": "FAULT_SCREENSHOT/20261120/1f7f47f623e04b22822cef375650d15b.png",
+        "bucket": "local",
+        "size": 70,
+        "uploadTime": "2026-11-20T09:19:22+08:00"
+      }
+    ],
+    "timeline": [
+      {
+        "action": "CV_DEGRADED",
+        "operatorId": 1,
+        "before": null,
+        "after": "识别服务降级，cost_ms=29",
+        "time": "2026-11-20T09:19:22+08:00"
+      },
+      {
+        "action": "SUBMIT",
+        "operatorId": 1,
+        "before": null,
+        "after": "ASSIGNED",
+        "time": "2026-11-20T09:19:22+08:00"
+      }
+    ]
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-f5de9890"
+}
+===== A8 dispatch reassign : Post http://127.0.0.1:8080/api/ticket/dispatch
+{
+  "code": 0,
+  "data": {
+    "status": "ASSIGNED",
+    "dept": "IT 运维组",
+    "handler": "李伟"
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-67fe05ae"
+}
+===== A9 forbidden (handler view others) : Get http://127.0.0.1:8080/api/ticket/TK20261118-0001
+ERROR: Response status code does not indicate success: 403 (). | body=
+{
+  "code": 4001,
+  "data": null,
+  "errCode": "FORBIDDEN",
+  "message": "\u53EA\u80FD\u67E5\u770B\u5206\u6D3E\u7ED9\u672C\u4EBA\u7684\u5DE5\u5355",
+  "requestId": "req-f6ba9513"
+}
+===== A10 no token
+{"code":4001,"data":null,"errCode":"FORBIDDEN","message":"未登录或登录已过期","requestId":"req-9f1d73d7"}
+HTTP=403
+DONE2

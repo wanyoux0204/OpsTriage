@@ -1,0 +1,1359 @@
+{
+  "model_version": "v1.0.0",
+  "data_source": "dataset/split/val.txt",
+  "num_images": 144,
+  "generated_at": "2026-11-19T14:46:21",
+  "threshold": 0.6,
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "low_confidence_rate": 0.0208,
+  "avg_confidence": 0.9463,
+  "latency_ms": {
+    "avg": 18.3,
+    "p95": 21.0,
+    "max": 24
+  },
+  "per_class": {
+    "SYSTEM_CRASH": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "APP_ERROR": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "NETWORK": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "PRINTER": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "DISK": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "ACCOUNT": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "HARDWARE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 16
+    },
+    "OTHER": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 32
+    }
+  },
+  "confusion_matrix": [
+    [
+      16,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      16,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      16,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      16,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      16,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      16,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      16,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      32
+    ]
+  ],
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "auto_accept_rate": 1.0,
+      "accuracy_on_accepted": 1.0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.4,
+      "auto_accept_rate": 1.0,
+      "accuracy_on_accepted": 1.0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.5,
+      "auto_accept_rate": 0.9931,
+      "accuracy_on_accepted": 1.0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.55,
+      "auto_accept_rate": 0.9931,
+      "accuracy_on_accepted": 1.0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.6,
+      "auto_accept_rate": 0.9792,
+      "accuracy_on_accepted": 1.0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.65,
+      "auto_accept_rate": 0.9722,
+      "accuracy_on_accepted": 1.0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.7,
+      "auto_accept_rate": 0.9444,
+      "accuracy_on_accepted": 1.0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.8,
+      "auto_accept_rate": 0.9236,
+      "accuracy_on_accepted": 1.0,
+      "risk": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "auto_accept_rate": 0.8264,
+      "accuracy_on_accepted": 1.0,
+      "risk": 0.0
+    }
+  ],
+  "errors": [],
+  "results": [
+    {
+      "file": "dataset/raw/NETWORK/network_0045.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9994,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0015.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9946,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0059.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.8053,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0078.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9986,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0049.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9416,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0002.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9992,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0061.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9988,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0016.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9739,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0120.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.993,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0056.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9937,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0034.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.999,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0071.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9967,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0041.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9954,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0042.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9979,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0066.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.5596,
+      "decision": "WAIT_CONFIRM",
+      "need_confirm": true
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0027.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9962,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0039.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9896,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0010.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9894,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0121.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9956,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0033.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.622,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0034.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9894,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0064.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.939,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0051.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9831,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0017.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9969,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0030.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9743,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0027.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.824,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0067.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.9662,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0021.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9921,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0021.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9698,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0075.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.8777,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0076.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9886,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0043.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9967,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0055.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9963,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0023.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9992,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0046.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9995,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0012.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.8913,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0023.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.8394,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0079.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9862,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0079.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9969,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0041.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9575,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0007.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.6976,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0037.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9989,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0005.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9977,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0051.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9963,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0125.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9976,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0065.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.8901,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0030.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9382,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0007.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.8845,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0040.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9998,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0031.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9984,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0048.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.8704,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0025.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9974,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0050.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9962,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0064.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9865,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0072.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9954,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0052.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9999,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0032.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9822,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0048.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9407,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0002.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.8657,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0010.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9627,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0012.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9496,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0068.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 1.0,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0019.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.8234,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0066.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9792,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0050.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9957,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0025.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.7305,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0055.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.8341,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0158.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9847,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0004.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9997,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0059.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9991,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0045.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.966,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0058.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9936,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0031.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.9673,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0013.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9991,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0152.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9989,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0034.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.995,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0002.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.5909,
+      "decision": "WAIT_CONFIRM",
+      "need_confirm": true
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0016.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9828,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0024.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9234,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0076.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9992,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0023.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9949,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0085.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9072,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0084.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9974,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0063.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9257,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0002.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.9911,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0039.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9977,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0064.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9743,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0047.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9339,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0079.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.6514,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0068.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9664,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0015.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9626,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0035.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9964,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0073.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.985,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0029.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9681,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0012.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9925,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0131.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9914,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0028.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.999,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0024.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.8615,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0048.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9992,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0138.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9999,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0078.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.6787,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0031.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9966,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0094.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9999,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0020.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9964,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0039.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9866,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0044.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.953,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0018.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.9987,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0007.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9969,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0080.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.8592,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0005.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9999,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0043.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.8913,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0061.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9627,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0132.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9213,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0044.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9627,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0042.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9976,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0003.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9929,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0045.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9695,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0024.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9959,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0028.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9671,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0050.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9985,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0024.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9827,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0003.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9612,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0047.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.9948,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0064.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9986,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0071.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9354,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0011.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.993,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0060.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9963,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0140.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.4201,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0113.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.6714,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0065.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 1.0,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0040.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9992,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0073.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9986,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/NETWORK/network_0038.jpg",
+      "true": "NETWORK",
+      "pred": "NETWORK",
+      "confidence": 0.9925,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0019.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.9712,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/HARDWARE/hardware_0004.jpg",
+      "true": "HARDWARE",
+      "pred": "HARDWARE",
+      "confidence": 0.996,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/DISK/disk_0008.jpg",
+      "true": "DISK",
+      "pred": "DISK",
+      "confidence": 0.9985,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0123.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.999,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0062.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.7446,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0037.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9617,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/ACCOUNT/account_0069.jpg",
+      "true": "ACCOUNT",
+      "pred": "ACCOUNT",
+      "confidence": 0.9993,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/SYSTEM_CRASH/system_crash_0009.jpg",
+      "true": "SYSTEM_CRASH",
+      "pred": "SYSTEM_CRASH",
+      "confidence": 0.9863,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/OTHER/other_0141.jpg",
+      "true": "OTHER",
+      "pred": "OTHER",
+      "confidence": 0.9998,
+      "decision": "NON_FAULT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/PRINTER/printer_0079.jpg",
+      "true": "PRINTER",
+      "pred": "PRINTER",
+      "confidence": 0.9845,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    },
+    {
+      "file": "dataset/raw/APP_ERROR/app_error_0080.jpg",
+      "true": "APP_ERROR",
+      "pred": "APP_ERROR",
+      "confidence": 0.7453,
+      "decision": "AUTO_ACCEPT",
+      "need_confirm": false
+    }
+  ]
+}

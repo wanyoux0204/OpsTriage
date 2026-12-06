@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360">
+  <rect width="560" height="360" fill="#eef2f8"/>
+  <rect x="18" y="16" width="524" height="328" rx="6" fill="#ffffff" stroke="#c9d5e8" stroke-width="1"/>
+  <path d="M18 22a6 6 0 0 1 6-6h512a6 6 0 0 1 6 6v36H18z" fill="#1f3864"/>
+  <circle cx="38" cy="37" r="5" fill="#e7a6a2"/>
+  <circle cx="56" cy="37" r="5" fill="#e8d39a"/>
+  <circle cx="74" cy="37" r="5" fill="#a9c9ab"/>
+  <text x="520" y="42" text-anchor="end" fill="#ffffff" font-family="Microsoft YaHei, sans-serif" font-size="12">IT 运维工单系统</text>
+  <rect x="34" y="72" width="492" height="34" rx="3" fill="#f7f9fd" stroke="#d5deee"/>
+  <text x="48" y="94" fill="#475467" font-family="Consolas, monospace" font-size="12">https://files.example.com/share</text>
+  <circle cx="280" cy="158" r="27" fill="#fdf2f2" stroke="#c98f8c" stroke-width="1.5"/>
+  <text x="280" y="169" text-anchor="middle" fill="#b24a4a" font-family="Arial, sans-serif" font-size="30" font-weight="700">!</text>
+  <text x="280" y="211" text-anchor="middle" fill="#1f3864" font-family="Microsoft YaHei, sans-serif" font-size="18" font-weight="700">您的连接不是私密连接</text>
+  <text x="280" y="237" text-anchor="middle" fill="#667085" font-family="Microsoft YaHei, sans-serif" font-size="12">攻击者可能会试图从 files.example.com 窃取您的信息</text>
+  <text x="280" y="257" text-anchor="middle" fill="#8a94a6" font-family="Microsoft YaHei, sans-serif" font-size="11">证书无效或证书链不完整</text>
+  <rect x="146" y="278" width="128" height="34" rx="2" fill="#f4f6fa" stroke="#c9d5e8"/>
+  <text x="210" y="300" text-anchor="middle" fill="#475467" font-family="Microsoft YaHei, sans-serif" font-size="12">返回安全连接</text>
+  <rect x="286" y="278" width="128" height="34" rx="2" fill="#ffffff" stroke="#1f3864"/>
+  <text x="350" y="300" text-anchor="middle" fill="#1f3864" font-family="Microsoft YaHei, sans-serif" font-size="12">继续前往（不安全）</text>
+  <text x="280" y="333" text-anchor="middle" fill="#8a94a6" font-family="Consolas, monospace" font-size="10">NET::ERR_CERT_AUTHORITY_INVALID</text>
+</svg>

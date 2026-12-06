@@ -1,0 +1,2803 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "IT 运维支持工单智能处理系统 API",
+    "version": "v0.3",
+    "description": "依据《系统概要设计说明书》第 5 章接口清单整理，统一响应 code/errCode/message/data/requestId。"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "本地联调"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "UUID"
+      }
+    },
+    "schemas": {
+      "Result": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "example": 0
+          },
+          "errCode": {
+            "type": "string",
+            "example": "SUCCESS"
+          },
+          "message": {
+            "type": "string",
+            "example": "ok"
+          },
+          "data": {
+            "type": "object"
+          },
+          "requestId": {
+            "type": "string",
+            "example": "req-8c31"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "summary": "登录",
+        "description": "除登录外所有接口要求 Bearer 令牌。测试账号：admin / zhouchenwei / liwei，口令 123456。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "example": "admin"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "123456"
+                  }
+                }
+              },
+              "example": {
+                "username": "admin",
+                "password": "123456"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cv/predict": {
+      "post": {
+        "summary": "CV 预测（Python 8001）",
+        "description": "图像识别能力服务，由工单服务在建单时调用，也可单独联调。multipart 字段名固定为 file，单张 jpg/png ≤5MB；3 秒未返回即降级，不重试。返回 Top-1 类别、置信度与 Top-3 候选，is_nonfault=true 表示非故障图或与 IT 故障无关。",
+        "tags": [
+          "Python 能力服务"
+        ],
+        "servers": [
+          {
+            "description": "本机 CV 服务",
+            "url": "http://localhost:8001"
+          },
+          {
+            "description": "部署环境",
+            "url": "http://cv-service:8001"
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "description": "故障截图，jpg/png，≤5MB",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "识别成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "SUCCESS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                },
+                "example": {
+                  "code": 0,
+                  "errCode": "SUCCESS",
+                  "message": "ok",
+                  "data": {
+                    "label": "PRINTER",
+                    "label_zh": "打印机",
+                    "confidence": 0.92,
+                    "is_nonfault": false,
+                    "model_version": "v1.2",
+                    "cost_ms": 118,
+                    "top3": [
+                      {
+                        "label": "PRINTER",
+                        "label_zh": "打印机",
+                        "prob": 0.92
+                      },
+                      {
+                        "label": "HARDWARE",
+                        "label_zh": "硬件",
+                        "prob": 0.05
+                      },
+                      {
+                        "label": "OTHER",
+                        "label_zh": "其他",
+                        "prob": 0.03
+                      }
+                    ]
+                  },
+                  "requestId": "req-cv-001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数或文件非法（1001/1002）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "SUCCESS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                },
+                "example": {
+                  "code": 1002,
+                  "errCode": "FILE_INVALID",
+                  "message": "仅支持 jpg/png，且不超过 5MB",
+                  "data": null,
+                  "requestId": "req-cv-000"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "模型不可用（2001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "SUCCESS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                },
+                "example": {
+                  "code": 2001,
+                  "errCode": "AI_UNAVAILABLE",
+                  "message": "识别服务暂时不可用",
+                  "data": null,
+                  "requestId": "req-cv-000"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nlp/urgency": {
+      "post": {
+        "summary": "NLP 紧急度（Python 8002）",
+        "description": "描述文本的紧急度判定能力服务，由工单服务在建单时调用。text 为故障描述（≤50 字），affectedScope 只认 SINGLE/MULTI/TEAM/ALL/UNKNOWN（缺省 SINGLE）。返回 LOW/MEDIUM/HIGH 三档与命中关键词、判定依据；2001 降级时 data 仍带兜底档位 MEDIUM。",
+        "tags": [
+          "Python 能力服务"
+        ],
+        "servers": [
+          {
+            "description": "本机 NLP 服务",
+            "url": "http://localhost:8002"
+          },
+          {
+            "description": "部署环境",
+            "url": "http://nlp-service:8002"
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "故障描述",
+                    "maxLength": 50,
+                    "example": "会议室投影没有信号"
+                  },
+                  "affectedScope": {
+                    "description": "受影响范围",
+                    "type": "string",
+                    "enum": [
+                      "SINGLE",
+                      "MULTI",
+                      "TEAM",
+                      "ALL",
+                      "UNKNOWN"
+                    ],
+                    "example": "TEAM"
+                  }
+                }
+              },
+              "example": {
+                "text": "会议室投影没有信号，同层三台电脑都连不上网",
+                "affectedScope": "TEAM"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "判定成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "SUCCESS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                },
+                "example": {
+                  "code": 0,
+                  "errCode": "SUCCESS",
+                  "message": "ok",
+                  "data": {
+                    "urgency": "HIGH",
+                    "keywords": [
+                      "三台",
+                      "都连不上网"
+                    ],
+                    "basis": "命中高紧急度关键词：三台、都连不上网，且影响范围 TEAM"
+                  },
+                  "requestId": "req-nlp-001"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数非法（1001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "SUCCESS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                },
+                "example": {
+                  "code": 1001,
+                  "errCode": "PARAM_INVALID",
+                  "message": "affectedScope 只能是 SINGLE/MULTI/TEAM/ALL/UNKNOWN",
+                  "data": null,
+                  "requestId": "req-cv-000"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "服务不可用（2001，data 仍带兜底档位）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "SUCCESS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                },
+                "example": {
+                  "code": 2001,
+                  "errCode": "AI_UNAVAILABLE",
+                  "message": "nlp 服务不可用，已降级",
+                  "data": {
+                    "urgency": "MEDIUM",
+                    "keywords": [],
+                    "basis": "降级兜底"
+                  },
+                  "requestId": "req-nlp-002"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "summary": "退出登录",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/file/upload": {
+      "post": {
+        "summary": "上传附件",
+        "description": "限 jpg/png，≤5MB；故障截图 1 张，完成照片最多 3 张。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "attachType": {
+                    "type": "string",
+                    "enum": [
+                      "FAULT_SCREENSHOT",
+                      "COMPLETION_PHOTO"
+                    ],
+                    "example": "FAULT_SCREENSHOT"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket/create": {
+      "post": {
+        "summary": "创建工单",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "idempotencyKey",
+                  "description"
+                ],
+                "properties": {
+                  "idempotencyKey": {
+                    "type": "string",
+                    "example": "8f1c4b2e-demo"
+                  },
+                  "fileId": {
+                    "type": "string",
+                    "example": "F202611200002"
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "整组电脑无法访问共享盘，弹窗提示证书错误"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "DEVICE",
+                      "NETWORK",
+                      "ENVIRONMENT",
+                      "OTHER"
+                    ],
+                    "example": "NETWORK"
+                  },
+                  "urgencyHint": {
+                    "type": "string",
+                    "example": "AUTO"
+                  },
+                  "affectedScope": {
+                    "type": "string",
+                    "enum": [
+                      "SINGLE",
+                      "MULTI",
+                      "TEAM",
+                      "ALL",
+                      "UNKNOWN"
+                    ],
+                    "example": "SINGLE",
+                    "description": "受影响范围，传给 NLP 判紧急度；缺省 SINGLE"
+                  },
+                  "deviceType": {
+                    "type": "string",
+                    "example": "PC"
+                  },
+                  "confirmDuplicate": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                }
+              },
+              "example": {
+                "idempotencyKey": "8f1c4b2e-demo",
+                "fileId": "F202611200002",
+                "description": "整组电脑无法访问共享盘，弹窗提示证书错误",
+                "category": "NETWORK",
+                "urgencyHint": "AUTO",
+                "deviceType": "PC",
+                "confirmDuplicate": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "description": "创建工单：先调 CV 取类别与置信度（3 秒超时即降级），再调 NLP 判紧急度；两段各自降级，不影响建单。置信度低于阈值 -> reviewStatus=LOW_CONFIDENCE；报修人改选类别 -> CORRECTED；Top-1 为 OTHER 或非故障图 -> isNonfault=true 并归 OTHER 大类；服务不可用 -> degraded=1。"
+      }
+    },
+    "/api/ticket/list": {
+      "get": {
+        "summary": "工单列表",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "ASSIGNED",
+                "PROCESSING",
+                "DONE",
+                "RATED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DEVICE",
+                "NETWORK",
+                "ENVIRONMENT",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "urgency",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LOW",
+                "MEDIUM",
+                "HIGH"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket/{id}": {
+      "get": {
+        "summary": "工单详情",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "TK20261120-0003"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket/dispatch": {
+      "post": {
+        "summary": "分派与改派",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ticketId",
+                  "handlerId",
+                  "reason"
+                ],
+                "properties": {
+                  "ticketId": {
+                    "type": "string",
+                    "example": "TK20261120-0002"
+                  },
+                  "handlerId": {
+                    "type": "integer",
+                    "example": 2
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "example": "网络问题需网络组复核"
+                  }
+                }
+              },
+              "example": {
+                "ticketId": "TK20261120-0002",
+                "handlerId": 2,
+                "reason": "网络问题需网络组复核"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket/{id}/transition": {
+      "post": {
+        "summary": "状态流转",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "TK20261120-0003"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "example": "ASSIGNED"
+                  },
+                  "to": {
+                    "type": "string",
+                    "example": "PROCESSING"
+                  },
+                  "opinion": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "from": "ASSIGNED",
+                "to": "PROCESSING"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket/{id}/result": {
+      "put": {
+        "summary": "提交处理结果",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "TK20261120-0003"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "opinion"
+                ],
+                "properties": {
+                  "opinion": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "已重启打印服务并更换网线，恢复正常打印"
+                  },
+                  "photoIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "F202611200002"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "opinion": "已重启打印服务并更换网线，恢复正常打印",
+                "photoIds": [
+                  "F202611200002"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ticket/{id}/rate": {
+      "post": {
+        "summary": "评价",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "TK20261120-0003"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "score"
+                ],
+                "properties": {
+                  "score": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "example": 5
+                  },
+                  "content": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "处理很快，态度好"
+                  }
+                }
+              },
+              "example": {
+                "score": 5,
+                "content": "处理很快，态度好"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config": {
+      "put": {
+        "summary": "配置维护（仅管理员）",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "example": "CV_CONFIDENCE_THRESHOLD"
+                  },
+                  "value": {
+                    "type": "string",
+                    "example": "0.65"
+                  }
+                }
+              },
+              "example": {
+                "key": "CV_CONFIDENCE_THRESHOLD",
+                "value": "0.65"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "配置"
+        ],
+        "summary": "配置项列表（仅管理员）",
+        "description": "配置页表格数据源，按 key 升序返回全部配置项；分组由前端按 key 前缀归并。",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "SUCCESS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "example": "CV_CONFIDENCE_THRESHOLD"
+                          },
+                          "value": {
+                            "type": "string",
+                            "example": "0.65"
+                          },
+                          "effectiveScope": {
+                            "type": "string",
+                            "example": "NEW_TICKET"
+                          },
+                          "modifierId": {
+                            "type": "integer",
+                            "example": 3
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "example": "2026-11-25T09:10:00"
+                          }
+                        }
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 4001
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "未登录或登录已过期"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 4001
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "仅管理员可查看配置"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/log": {
+      "get": {
+        "summary": "操作日志（仅管理员）",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "operator",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "objectType",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TICKET",
+                "USER",
+                "CONFIG"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/user": {
+      "put": {
+        "summary": "用户与权限（仅管理员）",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "userId"
+                ],
+                "properties": {
+                  "userId": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "dept": {
+                    "type": "string",
+                    "example": "财务部"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "REPORTER",
+                      "HANDLER",
+                      "ADMIN"
+                    ],
+                    "example": "REPORTER"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "DISABLED"
+                    ],
+                    "example": "ACTIVE"
+                  }
+                }
+              },
+              "example": {
+                "userId": 1,
+                "dept": "财务部",
+                "role": "REPORTER",
+                "status": "ACTIVE"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 0,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "SUCCESS",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "ok",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "example": 4001,
+                      "type": "integer"
+                    },
+                    "errCode": {
+                      "example": "FORBIDDEN",
+                      "type": "string"
+                    },
+                    "message": {
+                      "example": "未登录或登录已过期",
+                      "type": "string"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "example": "req-8c31",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "用户与权限"
+        ],
+        "summary": "用户列表（仅管理员）",
+        "description": "改派下拉、用户管理页的数据源；按角色与状态过滤。",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "REPORTER",
+                "HANDLER",
+                "ADMIN"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "DISABLED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "SUCCESS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "records": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "type": "integer",
+                                "example": 2
+                              },
+                              "account": {
+                                "type": "string",
+                                "example": "liwei"
+                              },
+                              "realName": {
+                                "type": "string",
+                                "example": "李伟"
+                              },
+                              "employeeNo": {
+                                "type": "string",
+                                "example": "E2001"
+                              },
+                              "dept": {
+                                "type": "string",
+                                "example": "IT 运维组"
+                              },
+                              "role": {
+                                "type": "string",
+                                "example": "HANDLER"
+                              },
+                              "status": {
+                                "type": "string",
+                                "example": "ACTIVE"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 4001
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "未登录或登录已过期"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 4001
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "仅管理员可查看用户"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "用户与权限"
+        ],
+        "summary": "新增用户（仅管理员）",
+        "description": "初始密码未传时默认 123456，入库为 BCrypt 哈希；账号重复返回 1001。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "account",
+                  "realName",
+                  "role"
+                ],
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "example": "wangfang"
+                  },
+                  "realName": {
+                    "type": "string",
+                    "example": "王芳"
+                  },
+                  "employeeNo": {
+                    "type": "string",
+                    "example": "E3001"
+                  },
+                  "dept": {
+                    "type": "string",
+                    "example": "网络组"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "REPORTER",
+                      "HANDLER",
+                      "ADMIN"
+                    ],
+                    "example": "HANDLER"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "DISABLED"
+                    ],
+                    "example": "ACTIVE"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "123456"
+                  }
+                }
+              },
+              "example": {
+                "account": "wangfang",
+                "realName": "王芳",
+                "employeeNo": "E3001",
+                "dept": "网络组",
+                "role": "HANDLER",
+                "status": "ACTIVE"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 0
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "SUCCESS"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "integer",
+                          "example": 4
+                        },
+                        "account": {
+                          "type": "string",
+                          "example": "wangfang"
+                        },
+                        "realName": {
+                          "type": "string",
+                          "example": "王芳"
+                        },
+                        "employeeNo": {
+                          "type": "string",
+                          "example": "E3001"
+                        },
+                        "dept": {
+                          "type": "string",
+                          "example": "网络组"
+                        },
+                        "role": {
+                          "type": "string",
+                          "example": "HANDLER"
+                        },
+                        "status": {
+                          "type": "string",
+                          "example": "ACTIVE"
+                        }
+                      }
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数非法或账号重复（业务码 1001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 1001
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "PARAM_INVALID"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "账号已存在：wangfang"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 4001
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "未登录或登录已过期"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "无权限或越权（业务码 4001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 4001
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "仅管理员可新增用户"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/file/raw": {
+      "get": {
+        "tags": [
+          "附件"
+        ],
+        "summary": "附件原图预览",
+        "description": "按 objectKey 返回附件二进制。浏览器图片控件直连无法带 Authorization 头时，可在 query 传 token；仅允许 FAULT_SCREENSHOT/ 与 COMPLETION_PHOTO/ 前缀。",
+        "parameters": [
+          {
+            "name": "objectKey",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "FAULT_SCREENSHOT/20261125/abc.png"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "附件二进制",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未登录或令牌失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 4001
+                    },
+                    "errCode": {
+                      "type": "string",
+                      "example": "FORBIDDEN"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "未登录或登录已过期"
+                    },
+                    "data": {
+                      "nullable": true
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "example": "req-8c31"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "附件不存在"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Python 能力服务",
+      "description": "独立部署的 CV(8001)/NLP(8002) 服务，由工单服务内部调用，也可单独联调"
+    }
+  ]
+}

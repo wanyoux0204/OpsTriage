@@ -1,0 +1,1 @@
+{"code":0,"errCode":"SUCCESS","message":"ok","data":{"urgency":"HIGH","urgency_zh":"高","intent":"I05","intent_zh":"投诉建议","keywords":["没人管"],"source":"RULE","basis":{"rule_ids":["R-URG-STRONG"],"hit_words":["没人管"],"scope":"UNKNOWN","keyword_version":"v1.3","reason":"命中强信号词“没人管”，判定为高"},"cost_ms":0},"requestId":"req-6fa9b6bd"}

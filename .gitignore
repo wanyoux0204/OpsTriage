@@ -1,0 +1,46 @@
+# ===== 依赖与运行时（体积大、可重建，不入库）=====
+**/.venv/
+**/venv/
+**/node_modules/
+IT-nlp/runtime/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.coverage
+**/htmlcov/
+
+# ===== 构建产物 =====
+**/target/
+**/dist/
+**/dist-ssr/
+IT-backend/src/main/resources/static/
+
+# ===== 密钥与本地配置（只保留模板）=====
+**/.env
+!**/.env.example
+*.local
+
+# ===== 运行时数据 =====
+**/uploads/
+**/dataset/feedback/
+**/corpus/feedback.jsonl
+**/logs/
+**/*.log
+*.log.*
+
+# ===== 训练权重与原始数据集 =====
+# 运行时用 ONNX，训练中间权重与图片不入库
+IT-cv/models/cv_model.pth
+IT-cv/dataset/raw/
+IT-cv/dataset/images_resized/
+IT-cv/dataset/_smoke/
+
+# ===== IDE 与系统文件 =====
+**/.idea/
+**/.vscode/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+Thumbs.db
+*.swp

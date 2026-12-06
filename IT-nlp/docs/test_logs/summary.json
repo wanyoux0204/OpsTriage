@@ -1,0 +1,184 @@
+{
+  "generated_at": "2026-11-24T11:52:12+08:00",
+  "base_url": "http://127.0.0.1:8002",
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "cases": [
+    {
+      "case_id": "TC01",
+      "title": "打印机卡纸",
+      "path": "/api/nlp/urgency",
+      "body": {
+        "text": "打印机卡纸了"
+      },
+      "expect": {
+        "code": 0,
+        "intent": "I01",
+        "urgency": "MEDIUM"
+      },
+      "http_status": 200,
+      "code": 0,
+      "passed": true,
+      "problems": [],
+      "log": "TC01.json"
+    },
+    {
+      "case_id": "TC02",
+      "title": "整栋楼断网",
+      "path": "/api/nlp/urgency",
+      "body": {
+        "text": "整栋楼都断网了"
+      },
+      "expect": {
+        "code": 0,
+        "intent": "I02",
+        "urgency": "HIGH"
+      },
+      "http_status": 200,
+      "code": 0,
+      "passed": true,
+      "problems": [],
+      "log": "TC02.json"
+    },
+    {
+      "case_id": "TC03",
+      "title": "插座打火花",
+      "path": "/api/nlp/urgency",
+      "body": {
+        "text": "插座打火花，整排工位都跳闸了"
+      },
+      "expect": {
+        "code": 0,
+        "intent": "I03",
+        "urgency": "HIGH"
+      },
+      "http_status": 200,
+      "code": 0,
+      "passed": true,
+      "problems": [],
+      "log": "TC03.json"
+    },
+    {
+      "case_id": "TC04",
+      "title": "咨询处理时长",
+      "path": "/api/nlp/intent",
+      "body": {
+        "text": "报修后多久能来处理"
+      },
+      "expect": {
+        "code": 0,
+        "intent": "I04",
+        "urgency": "LOW"
+      },
+      "http_status": 200,
+      "code": 0,
+      "passed": true,
+      "problems": [],
+      "log": "TC04.json"
+    },
+    {
+      "case_id": "TC05",
+      "title": "投诉没人处理",
+      "path": "/api/nlp/urgency",
+      "body": {
+        "text": "报修三天没人管，太差"
+      },
+      "expect": {
+        "code": 0,
+        "intent": "I05",
+        "urgency": "HIGH"
+      },
+      "http_status": 200,
+      "code": 0,
+      "passed": true,
+      "problems": [],
+      "log": "TC05.json"
+    },
+    {
+      "case_id": "TC06",
+      "title": "文本过短",
+      "path": "/api/nlp/urgency",
+      "body": {
+        "text": "坏了"
+      },
+      "expect": {
+        "code": 1001
+      },
+      "http_status": 200,
+      "code": 1001,
+      "passed": true,
+      "problems": [],
+      "log": "TC06.json"
+    },
+    {
+      "case_id": "TC07",
+      "title": "空文本",
+      "path": "/api/nlp/urgency",
+      "body": {
+        "text": ""
+      },
+      "expect": {
+        "code": 1001
+      },
+      "http_status": 200,
+      "code": 1001,
+      "passed": true,
+      "problems": [],
+      "log": "TC07.json"
+    },
+    {
+      "case_id": "TC08",
+      "title": "越界请求订机票",
+      "path": "/api/nlp/intent",
+      "body": {
+        "text": "帮我订一张机票"
+      },
+      "expect": {
+        "code": 0,
+        "intent": "UNKNOWN"
+      },
+      "http_status": 200,
+      "code": 0,
+      "passed": true,
+      "problems": [],
+      "log": "TC08.json"
+    },
+    {
+      "case_id": "TC09",
+      "title": "FAQ 工单进度",
+      "path": "/api/nlp/faq",
+      "body": {
+        "question": "怎么查看工单进度"
+      },
+      "expect": {
+        "code": 0,
+        "hit": false,
+        "kb_source": "NONE"
+      },
+      "http_status": 200,
+      "code": 0,
+      "passed": true,
+      "problems": [],
+      "log": "TC09.json"
+    },
+    {
+      "case_id": "TC10",
+      "title": "FAQ 隐私问题",
+      "path": "/api/nlp/faq",
+      "body": {
+        "question": "你们领导电话多少"
+      },
+      "expect": {
+        "code": 0,
+        "hit": false,
+        "kb_source": "NONE"
+      },
+      "http_status": 200,
+      "code": 0,
+      "passed": true,
+      "problems": [],
+      "log": "TC10.json"
+    }
+  ]
+}

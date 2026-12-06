@@ -1,0 +1,1 @@
+{"code":0,"errCode":"SUCCESS","message":"ok","data":{"intent":"UNKNOWN","intent_zh":"未识别","urgency":"LOW","urgency_zh":"低","keywords":[],"reason":"非故障报修，属事务咨询","source":"MODEL","cost_ms":1305},"requestId":"req-6036576e"}

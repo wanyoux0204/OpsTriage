@@ -1,0 +1,477 @@
+===== 01 login admin : Post http://127.0.0.1:8080/api/auth/login
+{
+  "code": 0,
+  "data": {
+    "token": "4ea6a484466344248e074ba0818206fc",
+    "userId": 3,
+    "realName": "系统管理员",
+    "role": "ADMIN",
+    "dept": "IT 运维组"
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-70ee1b09"
+}
+===== 02 login reporter : Post http://127.0.0.1:8080/api/auth/login
+{
+  "code": 0,
+  "data": {
+    "token": "a68bb3c3f6ca463bbaa4aab188bbcf82",
+    "userId": 1,
+    "realName": "周晨威",
+    "role": "REPORTER",
+    "dept": "财务部"
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-26269d3c"
+}
+===== 03 login handler : Post http://127.0.0.1:8080/api/auth/login
+{
+  "code": 0,
+  "data": {
+    "token": "da12b975237f4eea83405f427ddd92dd",
+    "userId": 2,
+    "realName": "李伟",
+    "role": "HANDLER",
+    "dept": "IT 运维组"
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-c5b4cc87"
+}
+===== 04 ticket list (admin) : Get http://127.0.0.1:8080/api/ticket/list?page=1&size=10
+{
+  "code": 0,
+  "data": {
+    "page": 1,
+    "records": [
+      {
+        "ticketNo": "TK20261118-0001",
+        "category": "NETWORK",
+        "labelSub": "NETWORK",
+        "urgency": "HIGH",
+        "status": "PROCESSING",
+        "description": "整组电脑无法访问共享盘，弹窗提示证书错误",
+        "isOverdue": 0,
+        "createTime": "2026-11-19T11:48:12+08:00",
+        "slaDeadline": "2026-11-18T18:00+08:00",
+        "handler": null
+      }
+    ],
+    "size": 10,
+    "total": 1
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-ca0c9f69"
+}
+===== 05 ticket detail : Get http://127.0.0.1:8080/api/ticket/TK20261118-0001
+{
+  "code": 0,
+  "data": {
+    "ticketNo": "TK20261118-0001",
+    "labelSub": "NETWORK",
+    "category": "NETWORK",
+    "urgency": "HIGH",
+    "description": "整组电脑无法访问共享盘，弹窗提示证书错误",
+    "status": "PROCESSING",
+    "statusText": "处理中",
+    "deviceType": "PC",
+    "reporterId": 1,
+    "handlerId": null,
+    "acceptTime": null,
+    "finishTime": null,
+    "slaDeadline": "2026-11-18T18:00+08:00",
+    "returnCount": 0,
+    "isOverdue": 0,
+    "createTime": "2026-11-19T11:48:12+08:00",
+    "attachments": [],
+    "timeline": []
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-d24fc990"
+}
+===== 06 file upload : Post http://127.0.0.1:8080/api/file/upload
+{
+  "code": 1002,
+  "data": null,
+  "errCode": "FILE_INVALID",
+  "message": "仅支持 jpg/png，且不超过 5MB",
+  "requestId": "req-2d421d6a"
+}
+===== 07 ticket create : Post http://127.0.0.1:8080/api/ticket/create
+{
+  "code": 0,
+  "data": {
+    "ticketNo": "TK20261120-0001",
+    "status": "ASSIGNED",
+    "category": "DEVICE",
+    "urgency": "MEDIUM",
+    "dispatch": {
+      "rule": "R-DEV-01",
+      "dept": "桌面运维组",
+      "handler": "李伟"
+    },
+    "slaDeadline": "2026-11-20T13:17:53.984462200+08:00",
+    "cv": {
+      "degraded": false,
+      "reviewStatus": "NONE",
+      "label": "",
+      "top3": [],
+      "confidence": 0
+    }
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-293c1f08"
+}
+TICKET_NO=TK20261120-0001
+===== 08 ticket create idempotent : Post http://127.0.0.1:8080/api/ticket/create
+{
+  "code": 0,
+  "data": {
+    "ticketNo": "TK20261120-0002",
+    "status": "ASSIGNED",
+    "category": "NETWORK",
+    "urgency": "HIGH",
+    "dispatch": {
+      "rule": "R-NET-01",
+      "dept": "网络组",
+      "handler": "李伟"
+    },
+    "slaDeadline": "2026-11-20T10:17:54.024752700+08:00",
+    "cv": {
+      "degraded": false,
+      "reviewStatus": "NONE",
+      "label": "",
+      "top3": [],
+      "confidence": 0
+    }
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-9bb8a0bc"
+}
+===== 09 ticket create same key again : Post http://127.0.0.1:8080/api/ticket/create
+{
+  "code": 0,
+  "data": {
+    "ticketNo": "TK20261120-0002",
+    "status": "ASSIGNED",
+    "category": "NETWORK",
+    "urgency": "HIGH",
+    "dispatch": {
+      "rule": "R-NET-01",
+      "dept": "网络组",
+      "handler": "李伟"
+    },
+    "slaDeadline": "2026-11-20T10:17:54+08:00",
+    "idempotent": true
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-ea8081fd"
+}
+===== 10 new ticket detail : Get http://127.0.0.1:8080/api/ticket/TK20261120-0001
+{
+  "code": 0,
+  "data": {
+    "ticketNo": "TK20261120-0001",
+    "labelSub": null,
+    "category": "DEVICE",
+    "urgency": "MEDIUM",
+    "description": "打印机突然离线，整层同事都无法打印",
+    "status": "ASSIGNED",
+    "statusText": "已分派",
+    "deviceType": "打印机",
+    "reporterId": 1,
+    "handlerId": 2,
+    "acceptTime": null,
+    "finishTime": null,
+    "slaDeadline": "2026-11-20T13:17:54+08:00",
+    "returnCount": 0,
+    "isOverdue": 0,
+    "createTime": "2026-11-20T09:17:54+08:00",
+    "attachments": [],
+    "timeline": [
+      {
+        "action": "SUBMIT",
+        "operatorId": 1,
+        "before": null,
+        "after": "ASSIGNED",
+        "time": "2026-11-20T09:17:54+08:00"
+      }
+    ]
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-658af6b5"
+}
+===== 11 detail by handler : Get http://127.0.0.1:8080/api/ticket/TK20261120-0001
+{
+  "code": 0,
+  "data": {
+    "ticketNo": "TK20261120-0001",
+    "labelSub": null,
+    "category": "DEVICE",
+    "urgency": "MEDIUM",
+    "description": "打印机突然离线，整层同事都无法打印",
+    "status": "ASSIGNED",
+    "statusText": "已分派",
+    "deviceType": "打印机",
+    "reporterId": 1,
+    "handlerId": 2,
+    "acceptTime": null,
+    "finishTime": null,
+    "slaDeadline": "2026-11-20T13:17:54+08:00",
+    "returnCount": 0,
+    "isOverdue": 0,
+    "createTime": "2026-11-20T09:17:54+08:00",
+    "attachments": [],
+    "timeline": [
+      {
+        "action": "SUBMIT",
+        "operatorId": 1,
+        "before": null,
+        "after": "ASSIGNED",
+        "time": "2026-11-20T09:17:54+08:00"
+      }
+    ]
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-2e5264d4"
+}
+===== 12 transition PROCESSING : Post http://127.0.0.1:8080/api/ticket/TK20261120-0001/transition
+{
+  "code": 0,
+  "data": {
+    "status": "PROCESSING",
+    "statusText": "处理中",
+    "logId": 6
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-3ed0b897"
+}
+===== 13 submit result : Put http://127.0.0.1:8080/api/ticket/TK20261120-0001/result
+{
+  "code": 0,
+  "data": {
+    "status": "DONE",
+    "finishTime": "2026-11-20T09:17:54.110156100+08:00"
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-368bff0f"
+}
+===== 14 rate ticket : Post http://127.0.0.1:8080/api/ticket/TK20261120-0001/rate
+{
+  "code": 0,
+  "data": {
+    "status": "RATED",
+    "isAuto": 0
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-da0348c5"
+}
+===== 15 illegal transition : Post http://127.0.0.1:8080/api/ticket/TK20261120-0001/transition
+{
+  "code": 3001,
+  "data": null,
+  "errCode": "STATE_TRANSITION_INVALID",
+  "message": "当前状态（已评价）不允许该操作",
+  "requestId": "req-e2f8d722"
+}
+===== 16 dispatch : Post http://127.0.0.1:8080/api/ticket/dispatch
+{
+  "code": 3001,
+  "data": null,
+  "errCode": "STATE_TRANSITION_INVALID",
+  "message": "已结束的工单不能改派",
+  "requestId": "req-104ee0b5"
+}
+===== 17 config update : Put http://127.0.0.1:8080/api/config
+{
+  "code": 0,
+  "data": {
+    "key": "CV_CONFIDENCE_THRESHOLD",
+    "updatedAt": "2026-11-20T09:17:54.1815771",
+    "effectiveScope": "NEW_TICKET",
+    "value": "0.65"
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-6a97ae5f"
+}
+===== 18 config invalid : Put http://127.0.0.1:8080/api/config
+{
+  "code": 1001,
+  "data": null,
+  "errCode": "PARAM_INVALID",
+  "message": "置信度阈值必须在 0-1 之间",
+  "requestId": "req-8335bd44"
+}
+===== 19 operation log : Get http://127.0.0.1:8080/api/log?page=1&size=20
+{
+  "code": 0,
+  "data": {
+    "page": 1,
+    "records": [
+      {
+        "actionType": "LOGIN",
+        "afterValue": "SUCCESS",
+        "beforeValue": null,
+        "createTime": "2026-11-20T09:17:54",
+        "id": 1,
+        "ip": "127.0.0.1",
+        "objectId": "admin",
+        "objectType": "USER",
+        "operatorId": 3
+      },
+      {
+        "actionType": "LOGIN",
+        "afterValue": "SUCCESS",
+        "beforeValue": null,
+        "createTime": "2026-11-20T09:17:54",
+        "id": 2,
+        "ip": "127.0.0.1",
+        "objectId": "zhouchenwei",
+        "objectType": "USER",
+        "operatorId": 1
+      },
+      {
+        "actionType": "LOGIN",
+        "afterValue": "SUCCESS",
+        "beforeValue": null,
+        "createTime": "2026-11-20T09:17:54",
+        "id": 3,
+        "ip": "127.0.0.1",
+        "objectId": "liwei",
+        "objectType": "USER",
+        "operatorId": 2
+      },
+      {
+        "actionType": "SUBMIT",
+        "afterValue": "ASSIGNED",
+        "beforeValue": null,
+        "createTime": "2026-11-20T09:17:54",
+        "id": 4,
+        "ip": "127.0.0.1",
+        "objectId": "TK20261120-0001",
+        "objectType": "TICKET",
+        "operatorId": 1
+      },
+      {
+        "actionType": "SUBMIT",
+        "afterValue": "ASSIGNED",
+        "beforeValue": null,
+        "createTime": "2026-11-20T09:17:54",
+        "id": 5,
+        "ip": "127.0.0.1",
+        "objectId": "TK20261120-0002",
+        "objectType": "TICKET",
+        "operatorId": 1
+      },
+      {
+        "actionType": "TRANSITION",
+        "afterValue": "PROCESSING",
+        "beforeValue": "ASSIGNED",
+        "createTime": "2026-11-20T09:17:54",
+        "id": 6,
+        "ip": "127.0.0.1",
+        "objectId": "TK20261120-0001",
+        "objectType": "TICKET",
+        "operatorId": 2
+      },
+      {
+        "actionType": "TRANSITION",
+        "afterValue": "DONE",
+        "beforeValue": "PROCESSING",
+        "createTime": "2026-11-20T09:17:54",
+        "id": 7,
+        "ip": "127.0.0.1",
+        "objectId": "TK20261120-0001",
+        "objectType": "TICKET",
+        "operatorId": 2
+      },
+      {
+        "actionType": "TRANSITION",
+        "afterValue": "RATED",
+        "beforeValue": "DONE",
+        "createTime": "2026-11-20T09:17:54",
+        "id": 8,
+        "ip": "127.0.0.1",
+        "objectId": "TK20261120-0001",
+        "objectType": "TICKET",
+        "operatorId": 1
+      },
+      {
+        "actionType": "CONFIG",
+        "afterValue": "0.65",
+        "beforeValue": null,
+        "createTime": "2026-11-20T09:17:54",
+        "id": 9,
+        "ip": "127.0.0.1",
+        "objectId": "CV_CONFIDENCE_THRESHOLD",
+        "objectType": "CONFIG",
+        "operatorId": 3
+      }
+    ],
+    "size": 20,
+    "total": 9
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-d101b569"
+}
+===== 20 user update : Put http://127.0.0.1:8080/api/user
+{
+  "code": 0,
+  "data": {
+    "ok": true,
+    "effectiveAt": "2026-11-20T09:17:54.2315688"
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-273986b9"
+}
+===== 21 forbidden detail : Get http://127.0.0.1:8080/api/ticket/TK20261118-0001
+{
+  "code": 0,
+  "data": {
+    "ticketNo": "TK20261118-0001",
+    "labelSub": "NETWORK",
+    "category": "NETWORK",
+    "urgency": "HIGH",
+    "description": "整组电脑无法访问共享盘，弹窗提示证书错误",
+    "status": "PROCESSING",
+    "statusText": "处理中",
+    "deviceType": "PC",
+    "reporterId": 1,
+    "handlerId": null,
+    "acceptTime": null,
+    "finishTime": null,
+    "slaDeadline": "2026-11-18T18:00+08:00",
+    "returnCount": 0,
+    "isOverdue": 0,
+    "createTime": "2026-11-19T11:48:12+08:00",
+    "attachments": [],
+    "timeline": []
+  },
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-6cfe482d"
+}
+===== 22 logout : Post http://127.0.0.1:8080/api/auth/logout
+{
+  "code": 0,
+  "data": null,
+  "errCode": "SUCCESS",
+  "message": "ok",
+  "requestId": "req-522807f5"
+}
+DONE

@@ -1,0 +1,104 @@
+{
+  "model_version": "v1.0.0",
+  "labels": [
+    "SYSTEM_CRASH",
+    "APP_ERROR",
+    "NETWORK",
+    "PRINTER",
+    "DISK",
+    "ACCOUNT",
+    "HARDWARE",
+    "OTHER"
+  ],
+  "label_zh": {
+    "SYSTEM_CRASH": "系统崩溃",
+    "APP_ERROR": "应用报错",
+    "NETWORK": "网络故障",
+    "PRINTER": "打印故障",
+    "DISK": "磁盘故障",
+    "ACCOUNT": "账号异常",
+    "HARDWARE": "硬件故障",
+    "OTHER": "其他/非故障"
+  },
+  "label_to_major": {
+    "SYSTEM_CRASH": "DEVICE",
+    "APP_ERROR": "DEVICE",
+    "NETWORK": "NETWORK",
+    "PRINTER": "DEVICE",
+    "DISK": "DEVICE",
+    "ACCOUNT": "OTHER",
+    "HARDWARE": "DEVICE",
+    "OTHER": "OTHER"
+  },
+  "threshold": 0.6,
+  "metrics": {
+    "val_accuracy": 1.0,
+    "per_class": {
+      "SYSTEM_CRASH": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      "APP_ERROR": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      "NETWORK": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      "PRINTER": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      "DISK": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      "ACCOUNT": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      "HARDWARE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 16
+      },
+      "OTHER": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 32
+      }
+    },
+    "p95_latency_ms": 7,
+    "train_size": 576,
+    "val_size": 144
+  },
+  "trained_at": "2026-11-19T11:55:45",
+  "input_size": 224,
+  "normalize": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  }
+}

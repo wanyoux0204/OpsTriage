@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-11-24T11:45:25+08:00",
+  "set": "test20c.csv",
+  "test20": {
+    "set_size": 20,
+    "intent_accuracy": 0.95,
+    "urgency_accuracy": 0.75,
+    "both_accuracy": 0.7,
+    "wrong": [
+      {
+        "text": "电源线接头处发黑，摸上去很烫",
+        "want": "I03/HIGH",
+        "got": "I03/MEDIUM",
+        "keywords": []
+      },
+      {
+        "text": "键盘几个键打不出字，其他键正常",
+        "want": "I01/MEDIUM",
+        "got": "I01/LOW",
+        "keywords": [
+          "其他键正常"
+        ]
+      },
+      {
+        "text": "电脑每隔二十分钟就重启一次，报表做不下去",
+        "want": "I01/HIGH",
+        "got": "I01/MEDIUM",
+        "keywords": []
+      },
+      {
+        "text": "打印机隔一天卡一次纸，重启就能打印",
+        "want": "I01/LOW",
+        "got": "I01/MEDIUM",
+        "keywords": []
+      },
+      {
+        "text": "换新电脑的流程是什么，找谁办",
+        "want": "I04/MEDIUM",
+        "got": "I04/LOW",
+        "keywords": [
+          "流程",
+          "谁"
+        ]
+      },
+      {
+        "text": "打印机维修一般需要多长时间",
+        "want": "I04/LOW",
+        "got": "I01/LOW",
+        "keywords": [
+          "多长时间"
+        ]
+      }
+    ]
+  },
+  "intent_matrix": {
+    "I03": {
+      "I03": 2
+    },
+    "I01": {
+      "I01": 10
+    },
+    "I02": {
+      "I02": 3
+    },
+    "I04": {
+      "I04": 2,
+      "I01": 1
+    },
+    "I05": {
+      "I05": 2
+    }
+  },
+  "negative20": {
+    "set_size": 20,
+    "false_accept": 0,
+    "reject_rate": 1.0,
+    "accepted": []
+  }
+}
