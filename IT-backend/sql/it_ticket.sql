@@ -10,7 +10,7 @@ CREATE TABLE sys_user (
   username    VARCHAR(50)  NOT NULL UNIQUE COMMENT '登录账号',
   password    VARCHAR(100) NOT NULL COMMENT 'BCrypt 加密后的密码',
   real_name   VARCHAR(50)  NOT NULL COMMENT '真实姓名',
-  employee_no VARCHAR(30)  NOT NULL UNIQUE COMMENT '工号',
+  employee_no VARCHAR(30)  UNIQUE COMMENT '工号，可选；不填存 NULL',
   dept        VARCHAR(50)  COMMENT '所属部门',
   role        VARCHAR(20)  NOT NULL DEFAULT 'REPORTER' COMMENT 'REPORTER/HANDLER/ADMIN',
   status      VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'ACTIVE/DISABLED',

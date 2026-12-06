@@ -112,12 +112,22 @@ public class UserController {
         user.setUsername(account);
         user.setPassword(new BCryptPasswordEncoder().encode(rawPassword));
         user.setRealName(req.getRealName().trim());
-        user.setEmployeeNo(req.getEmployeeNo());
+        // employee_no 是可选信息且带唯一索引：不填就存 NULL（唯一索引允许多个 NULL），
+        // 不要兜成空串，否则第二个不填工号的账号会撞唯一键
+        String employeeNo = req.getEmployeeNo() == null ? "" : req.getEmployeeNo().trim();
+        user.setEmployeeNo(employeeNo.isEmpty() ? null : employeeNo);
         user.setDept(req.getDept());
         user.setRole(req.getRole());
         user.setStatus(status);
         user.setCreateTime(LocalDateTime.now());
-        userMapper.insert(user);
+        try {
+            userMapper.insert(user);
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            // 并发新增同名账号时前面的 selectCount 拦不住，这里按唯一索引给出可读提示
+            String cause = String.valueOf(e.getMostSpecificCause().getMessage());
+            throw new BizException(ErrorCode.PARAM_INVALID,
+                    cause.contains("employee_no") ? "工号已存在：" + employeeNo : "账号已存在：" + account);
+        }
 
         logService.write(admin.getId(), "USER_CHANGE", "USER", String.valueOf(user.getId()),
                 null, account + "/" + user.getRole() + "/" + status);

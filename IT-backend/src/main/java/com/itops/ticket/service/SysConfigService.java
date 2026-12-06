@@ -60,10 +60,12 @@ public class SysConfigService {
         return rows;
     }
 
-    public Map<String, Object> update(String key, String value, Long modifierId) {        validate(key, value);
+    public Map<String, Object> update(String key, String value, Long modifierId) {
+        validate(key, value);
         SysConfig config = mapper.selectOne(new LambdaQueryWrapper<SysConfig>()
                 .eq(SysConfig::getConfigKey, key));
         if (config == null) {
+            // 后台配置页支持“新增配置项”，未知 key 直接落库；新键只对新工单生效
             config = new SysConfig();
             config.setConfigKey(key);
             config.setConfigValue(value);

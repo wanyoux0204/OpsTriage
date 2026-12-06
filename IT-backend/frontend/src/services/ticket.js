@@ -332,9 +332,16 @@ function normalizeTicket(ticket) {
       .map((item) => fileUrlWithToken(typeof item === 'string' ? item : item.signedUrl || item.url))
       .filter(Boolean),
     resultOpinion: ticket.resultOpinion || ticket.result?.opinion || '',
+    // 评价只存在 rating 子对象里，之前没映射，详情页永远显示“— 星”
+    score: ticket.score ?? ticket.rating?.score ?? '',
+    ratingOpinion: ticket.ratingOpinion || ticket.rating?.content || '',
+    ratingTime: ticket.ratingTime || ticket.rating?.ratingTime || '',
+    // CV 降级时没有结果，不能当成“低置信待确认”
+    recognitionDegraded: Boolean(ticket.recognitionDegraded ?? cv.degraded),
     recognitionPending: Boolean(
-      ticket.recognitionPending
-      ?? (confidence != null && Number(confidence) < Number(ticket.threshold ?? 0.6)),
+      !(ticket.recognitionDegraded ?? cv.degraded)
+      && (ticket.recognitionPending
+        ?? (confidence != null && Number(confidence) < Number(ticket.threshold ?? 0.6))),
     ),
     recognitionModel: ticket.recognitionModel || ticket.recognition?.model || cv.modelVersion || ticket.modelVersion || '',
     recognitionTop3: top3,

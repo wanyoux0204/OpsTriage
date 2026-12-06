@@ -31,6 +31,8 @@ import com.itops.ticket.mapper.TicketRatingMapper;
 import com.itops.ticket.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,6 +57,8 @@ public class TicketService {
 
     private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyyMMdd");
+    /** 幂等键占位值：同一个 key 正在建单时先写它，避免并发重复建单 */
+    private static final String IDEMPOTENCY_PENDING = "__PENDING__";
     private static final Set<String> URGENCIES = Set.of("LOW", "MEDIUM", "HIGH");
     /** NLP 入参 affectedScope 枚举，只认大写 */
     private static final Set<String> SCOPES = Set.of("SINGLE", "MULTI", "TEAM", "ALL", "UNKNOWN");
@@ -103,24 +107,59 @@ public class TicketService {
     private final LogService logService;
 
     private final Map<String, String> idempotencyStore = new ConcurrentHashMap<>();
-    private final Object ticketNoLock = new Object();
+    private final JdbcTemplate jdbcTemplate;
 
     // ================= 创建工单 =================
 
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> create(CreateTicketRequest req, SysUser user) {
-        String existed = idempotencyStore.get(req.getIdempotencyKey());
-        if (existed != null) {
-            Map<String, Object> data = buildCreateResponse(getByNo(existed));
-            data.put("idempotent", true);
-            return data;
+        String idempotencyKey = req.getIdempotencyKey();
+        // 用占位符抢占幂等键：原来的"先 get 再 put"在并发下两个请求都读不到，会各建一张单
+        String occupied = idempotencyStore.putIfAbsent(idempotencyKey, IDEMPOTENCY_PENDING);
+        if (occupied != null) {
+            String done = waitIdempotentResult(idempotencyKey);
+            if (done != null) {
+                Map<String, Object> data = buildCreateResponse(getByNo(done));
+                data.put("idempotent", true);
+                return data;
+            }
+            throw new BizException(ErrorCode.PARAM_INVALID, "相同请求正在处理中，请稍后刷新列表确认");
         }
+        try {
+            return doCreate(req, user);
+        } catch (RuntimeException e) {
+            idempotencyStore.remove(idempotencyKey); // 建单失败就释放占位，允许用户重试
+            throw e;
+        }
+    }
+
+    /** 等待同键请求落库，最多 3 秒；返回工单号，超时返回 null */
+    private String waitIdempotentResult(String key) {
+        for (int i = 0; i < 30; i++) {
+            String value = idempotencyStore.get(key);
+            if (value == null) {
+                return null;
+            }
+            if (!IDEMPOTENCY_PENDING.equals(value)) {
+                return value;
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private Map<String, Object> doCreate(CreateTicketRequest req, SysUser user) {
         if (!Boolean.TRUE.equals(req.getConfirmDuplicate())) {
             checkDuplicate(req);
         }
 
         // 识别链路：先 CV 出类别与置信度，再 NLP 定紧急度；两段各自降级，任一段失败都不阻断建单
-        FileService.StoredFile file = fileService.resolve(req.getFileId());
+        FileService.StoredFile file = fileService.resolve(req.getFileId(), user.getId(), "ADMIN".equals(user.getRole()));
         CvOutcome cv = recognize(file);
 
         String labelSub = cv.label;
@@ -147,7 +186,6 @@ public class TicketService {
         boolean autoAssigned = dispatchPlan.getHandlerId() != null;
 
         Ticket ticket = new Ticket();
-        ticket.setTicketNo(nextTicketNo());
         ticket.setReporterId(user.getId());
         ticket.setDeviceType(req.getDeviceType());
         ticket.setLabelSub(labelSub);
@@ -165,7 +203,7 @@ public class TicketService {
         ticket.setIsOverdue(0);
         ticket.setIsDeleted(0);
         ticket.setCreateTime(now);
-        ticketMapper.insert(ticket);
+        insertWithTicketNo(ticket);
 
         if (autoAssigned) {
             DispatchRecord dispatchRecord = new DispatchRecord();
@@ -191,6 +229,7 @@ public class TicketService {
             attachment.setChecksum(file.getChecksum());
             attachment.setUploadTime(now);
             attachmentMapper.insert(attachment);
+            fileService.release(req.getFileId()); // 已落库，释放内存中的临时上传记录
         }
 
         if (cv.hasResult || cv.degraded) {
@@ -232,6 +271,9 @@ public class TicketService {
             cvMap.put("confidence", cv.confidence == null ? 0 : cv.confidence);
             cvMap.put("top3", cv.top3List);
             cvMap.put("degraded", cv.degraded);
+            if (cv.degradeReason != null) {
+                cvMap.put("degradeReason", cv.degradeReason);
+            }
             cvMap.put("reviewStatus", cv.reviewStatus);
             cvMap.put("isNonfault", cv.nonfault);
             cvMap.put("manualCorrected", cv.corrected);
@@ -287,11 +329,10 @@ public class TicketService {
             fillTop(outcome, outcome.top3List);
             outcome.reviewStatus = "NONE";
         } catch (BizException e) {
-            // 附件自身不可读属参数问题，不能吞成“服务降级”
-            if (e.getErrorCode() == ErrorCode.FILE_INVALID) {
-                throw e;
-            }
+            // 能走到这里的 fileId 已在 FileService.resolve 校验过（存在且属于当前用户），
+            // 因此 CV 侧再报“图片无法解码/读取失败”都按降级处理，不能让用户上传成功却建不了单。
             outcome.degraded = true;
+            outcome.degradeReason = e.getMessage();
             outcome.costMs = (int) (System.currentTimeMillis() - start);
             outcome.reviewStatus = "NONE";
             log.info("识别降级：{}", e.getMessage());
@@ -440,20 +481,33 @@ public class TicketService {
         }
     }
 
+    /** 工单号从 ticket_seq 表原子取号：ON DUPLICATE KEY UPDATE 会对当日那行加行锁，
+     *  并发请求串行拿到不同序号；比 select max 更可靠（后者读不到其他事务未提交的插入）。 */
     private String nextTicketNo() {
-        synchronized (ticketNoLock) {
-            String prefix = "TK" + LocalDate.now(ZONE).format(DAY) + "-";
-            String max = ticketMapper.selectMaxTicketNo(prefix);
-            int seq = 1;
-            if (max != null && max.length() >= 4) {
-                try {
-                    seq = Integer.parseInt(max.substring(max.length() - 4)) + 1;
-                } catch (NumberFormatException ignored) {
-                    seq = 1;
-                }
-            }
-            return prefix + String.format("%04d", seq);
+        java.time.LocalDate today = LocalDate.now(ZONE);
+        jdbcTemplate.update(
+                "INSERT INTO ticket_seq(seq_date, seq_val) VALUES (?, LAST_INSERT_ID(1)) "
+                        + "ON DUPLICATE KEY UPDATE seq_val = LAST_INSERT_ID(seq_val + 1)", today);
+        Long seq = jdbcTemplate.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        if (seq == null || seq < 1 || seq > 9999) {
+            throw new BizException(ErrorCode.INTERNAL_ERROR, "当日工单量已达上限（9999），请先归档历史工单");
         }
+        return "TK" + today.format(DAY) + "-" + String.format("%04d", seq);
+    }
+
+    /** 取号后插入；万一仍有冲突（极端并发或人工改过序列），换号重试几次 */
+    private void insertWithTicketNo(Ticket ticket) {
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            ticket.setTicketNo(nextTicketNo());
+            try {
+                ticketMapper.insert(ticket);
+                return;
+            } catch (DuplicateKeyException e) {
+                ticket.setId(null); // 清掉自增主键，重试时重新插入
+                log.warn("工单号冲突，第 {} 次重试：{}", attempt, ticket.getTicketNo());
+            }
+        }
+        throw new BizException(ErrorCode.INTERNAL_ERROR, "工单号生成冲突，请稍后重试");
     }
 
     private Map<String, Object> buildCreateResponse(Ticket ticket) {
@@ -835,7 +889,7 @@ public class TicketService {
                 throw new BizException(ErrorCode.PARAM_INVALID, "完成照片最多 3 张");
             }
             for (String fileId : req.getPhotoIds()) {
-                FileService.StoredFile file = fileService.resolve(fileId);
+                FileService.StoredFile file = fileService.resolve(fileId, user.getId(), "ADMIN".equals(user.getRole()));
                 if (file == null) {
                     continue;
                 }
@@ -849,6 +903,7 @@ public class TicketService {
                 photo.setChecksum(file.getChecksum());
                 photo.setUploadTime(now);
                 attachmentMapper.insert(photo);
+                fileService.release(fileId);
             }
         }
 
@@ -1020,6 +1075,8 @@ public class TicketService {
     private static class CvOutcome {
         private boolean hasResult;
         private boolean degraded;
+        /** 降级原因，回给前端提示“请手动选择类别” */
+        private String degradeReason;
         private boolean corrected;
         /** 1=无关或非故障图片，归 OTHER 且不计入准确率 */
         private boolean nonfault;

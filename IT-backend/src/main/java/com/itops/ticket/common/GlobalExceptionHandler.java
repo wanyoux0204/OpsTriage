@@ -36,6 +36,13 @@ public class GlobalExceptionHandler {
         return Result.fail(ErrorCode.FILE_INVALID, "文件超过 5MB，请压缩后重试");
     }
 
+    /** 唯一键冲突属于并发写冲突，不该当成 5001 内部错误抛给前端 */
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public Result<?> handleConflict(org.springframework.dao.DataIntegrityViolationException e) {
+        log.warn("数据完整性冲突 requestId={}：{}", RequestIdHolder.current(), e.getMostSpecificCause().getMessage());
+        return Result.fail(ErrorCode.PARAM_INVALID, "数据冲突，请刷新后重试");
+    }
+
     @ExceptionHandler(BizException.class)
     public ResponseEntity<Result<?>> handleBiz(BizException e) {
         int status = e.getErrorCode() == ErrorCode.FORBIDDEN ? 403 : 200;

@@ -29,10 +29,11 @@ public class FileController {
         return Result.ok(fileService.upload(file, attachType, UserContext.require().getId()));
     }
 
-    /** 本地存储实现下的预览入口，换 MinIO 后由签名地址替代 */
+    /** 本地存储实现下的预览入口，换 MinIO 后由签名地址替代；仅上传者本人或管理员可见 */
     @GetMapping("/{fileId}")
     public ResponseEntity<FileSystemResource> preview(@PathVariable String fileId) {
-        FileService.StoredFile file = fileService.resolve(fileId);
+        com.itops.ticket.entity.SysUser user = UserContext.require();
+        FileService.StoredFile file = fileService.resolve(fileId, user.getId(), "ADMIN".equals(user.getRole()));
         if (file == null) {
             return ResponseEntity.notFound().build();
         }

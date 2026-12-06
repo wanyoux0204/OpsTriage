@@ -31,6 +31,46 @@ public class LogController {
     private final OperationLogMapper logMapper;
     private final com.itops.ticket.mapper.SysUserMapper userMapper;
 
+    /**
+     * 筛选下拉的可选值：直接从库里取 distinct，避免前端硬编码的枚举和真实 actionType 对不上
+     * （曾经前端写死 DISPATCH/NOTIFY，后端实际写的是 AUTO_DISPATCH/USER_CHANGE，选了永远查不到数据）
+     */
+    @GetMapping("/options")
+    public Result<Map<String, Object>> options() {
+        SysUser user = UserContext.require();
+        if (!"ADMIN".equals(user.getRole())) {
+            throw new BizException(ErrorCode.FORBIDDEN, "仅管理员可查看操作日志");
+        }
+        List<Map<String, Object>> actions = logMapper.selectObjs(
+                new LambdaQueryWrapper<OperationLog>()
+                        .select(OperationLog::getActionType)
+                        .groupBy(OperationLog::getActionType)
+                        .orderByAsc(OperationLog::getActionType)).stream()
+                .filter(java.util.Objects::nonNull)
+                .map(v -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("value", String.valueOf(v));
+                    m.put("label", String.valueOf(v));
+                    return m;
+                }).toList();
+        List<Map<String, Object>> objectTypes = logMapper.selectObjs(
+                new LambdaQueryWrapper<OperationLog>()
+                        .select(OperationLog::getObjectType)
+                        .groupBy(OperationLog::getObjectType)
+                        .orderByAsc(OperationLog::getObjectType)).stream()
+                .filter(java.util.Objects::nonNull)
+                .map(v -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("value", String.valueOf(v));
+                    m.put("label", String.valueOf(v));
+                    return m;
+                }).toList();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("actions", actions);
+        data.put("objectTypes", objectTypes);
+        return Result.ok(data);
+    }
+
     /** P1-R12 操作日志查询，仅管理员 */
     @GetMapping
     public Result<PageResult<Map<String, Object>>> list(
@@ -38,6 +78,7 @@ public class LogController {
             @RequestParam(defaultValue = "10") long size,
             @RequestParam(required = false) Long operator,
             @RequestParam(required = false) String objectType,
+            @RequestParam(required = false) String action,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to) {
         SysUser user = UserContext.require();
@@ -48,6 +89,7 @@ public class LogController {
         LambdaQueryWrapper<OperationLog> wrapper = new LambdaQueryWrapper<OperationLog>()
                 .eq(operator != null, OperationLog::getOperatorId, operator)
                 .eq(objectType != null && !objectType.isBlank(), OperationLog::getObjectType, objectType)
+                .eq(action != null && !action.isBlank(), OperationLog::getActionType, action)
                 .ge(from != null, OperationLog::getCreateTime, from)
                 .le(to != null, OperationLog::getCreateTime, to)
                 .orderByDesc(OperationLog::getCreateTime);

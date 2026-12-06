@@ -1,9 +1,8 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import dayjs from 'dayjs'
-import faultSample from '@/assets/images/fault-sample.svg'
 import { CATEGORY_MAJOR, CONFIDENCE_THRESHOLD, FILE_RULES, TICKET_STATUS, URGENCY } from '@/constants/ticket'
 import { MOCK_TICKETS, findMockTicket } from '@/mock/tickets'
 import { useUserStore } from '@/stores/user'
@@ -92,14 +91,19 @@ async function loadTicket() {
   }
 }
 
-const sceneImage = computed(() => ticket.value.faultImage || ticket.value.imageUrl || faultSample)
+// 只有真实上传过才给图；不要用演示占位图顶替，否则无附件工单会显示成“已上传截图”
+const sceneImage = computed(() => ticket.value.faultImage || ticket.value.imageUrl || '')
 const scenePreview = computed(() => [sceneImage.value])
 const confidenceNumber = computed(() => {
-  const value = Number(ticket.value.confidence)
+  const raw = ticket.value.confidence
+  // null/'' 时 Number(null) 会变成 0，不能当成“0.00 低置信”
+  if (raw === null || raw === undefined || raw === '') return null
+  const value = Number(raw)
   return Number.isFinite(value) ? value : null
 })
 
 const confidenceText = computed(() => {
+  if (ticket.value.recognitionDegraded) return '识别服务降级，未取得结果（已按描述兜底建单）'
   if (confidenceNumber.value == null) return '—'
   return `${confidenceNumber.value.toFixed(2)}（${confidenceNumber.value < CONFIDENCE_THRESHOLD ? '低置信，建议人工确认' : '已采信'}）`
 })
@@ -823,7 +827,7 @@ async function submitRate() {
         <section class="panel scene-panel">
           <h2 class="panel-title">故障现场（报修人上传）</h2>
           <div class="scene-body">
-            <div class="scene-thumb">
+            <div v-if="sceneImage" class="scene-thumb">
               <el-image
                 :src="sceneImage"
                 :preview-src-list="scenePreview"
@@ -832,10 +836,14 @@ async function submitRate() {
               />
               <p class="scene-hint">点击查看原图</p>
             </div>
+            <div v-else class="scene-thumb scene-thumb-empty">
+              <span>报修人未上传现场截图</span>
+            </div>
             <div class="scene-text">
               <p class="scene-description">故障描述：“{{ ticket.description }}”</p>
               <p class="scene-meta">
-                描述字数 {{ ticket.description.length }} / 50 · 截图已保存，处理人可查看
+                描述字数 {{ ticket.description.length }} / 50 ·
+                {{ sceneImage ? '截图已保存，处理人可查看' : '仅文字描述，可联系报修人补充截图' }}
               </p>
             </div>
           </div>
@@ -1380,6 +1388,21 @@ async function submitRate() {
 
 .scene-thumb {
   flex: 0 0 230px;
+}
+
+.scene-thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 230px;
+  height: 150px;
+  border: 1px dashed var(--app-card-border);
+  border-radius: 12px;
+  background: #f8fafc;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  text-align: center;
+  padding: 0 16px;
 }
 
 .scene-image {

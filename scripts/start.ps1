@@ -283,10 +283,27 @@ function Ensure-Jar {
     Step '未找到主服务 jar，尝试构建'
     $mvnw = Join-Path $AppDir 'mvnw.cmd'
     if (-not (Test-Path -LiteralPath $mvnw)) { Fail '缺少 mvnw.cmd，请自行执行 mvn package 生成 jar。' }
+
+    # 前端产物在 src\main\resources\static（已被 .gitignore 忽略），jar 里没有它页面就是空白。
+    # 所以有 Node.js 就一起构建前端；没有 Node.js 时必须已经有构建好的 static。
+    $staticIndex = Join-Path $AppDir 'src\main\resources\static\index.html'
+    $hasNode = [bool](Get-Command npm -ErrorAction SilentlyContinue)
+    if (-not $hasNode -and -not (Test-Path -LiteralPath $staticIndex)) {
+        Fail "缺少前端构建产物，也没找到 npm。请安装 Node.js 18+（https://nodejs.org）后重试，或从已构建过的机器拷贝 IT-backend\src\main\resources\static 目录。"
+    }
+    if (-not $hasNode) {
+        Warn '未找到 npm，跳过前端构建，直接使用已有 static 产物'
+    }
+
     Push-Location $AppDir
     try {
-        & .\mvnw.cmd clean package -DskipTests -Dfrontend.skip=true
-        if ($LASTEXITCODE -ne 0) { Fail '构建失败，请检查 Maven 与 JDK 配置。' }
+        if ($hasNode) {
+            # 不加 frontend.skip：让 pom 里的 exec 插件跑 npm install + npm run build
+            & .\mvnw.cmd clean package -DskipTests
+        } else {
+            & .\mvnw.cmd clean package -DskipTests -Dfrontend.skip=true
+        }
+        if ($LASTEXITCODE -ne 0) { Fail '构建失败，请检查 Maven、JDK 与 Node.js 配置。' }
     } finally { Pop-Location }
     if (-not (Test-Path -LiteralPath $jar)) { Fail '构建完成但未生成 jar，请检查 target 目录。' }
     return $jar

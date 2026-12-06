@@ -93,14 +93,31 @@ public class FileService {
         return target;
     }
 
-    public StoredFile resolve(String fileId) {        if (fileId == null || fileId.isBlank()) {
+
+    /**
+     * 按 fileId 取“上传后尚未绑定工单”的临时文件。
+     * fileId 是按上传顺序递增的编号，可被遍历，因此必须校验归属：
+     * 只有上传者本人（或管理员）能预览、能把它绑到自己的工单上。
+     */
+    public StoredFile resolve(String fileId, Long requesterId, boolean admin) {
+        if (fileId == null || fileId.isBlank()) {
             return null;
         }
         StoredFile file = pending.get(fileId);
         if (file == null) {
             throw new BizException(ErrorCode.FILE_INVALID, "附件不存在或已过期，请重新上传");
         }
+        if (!admin && (file.getUploaderId() == null || !file.getUploaderId().equals(requesterId))) {
+            throw new BizException(ErrorCode.FORBIDDEN, "无权访问该附件");
+        }
         return file;
+    }
+
+    /** 附件已经绑定到工单并落库，临时记录可以释放，避免 pending 常驻内存 */
+    public void release(String fileId) {
+        if (fileId != null) {
+            pending.remove(fileId);
+        }
     }
 
     private StoredFile store(MultipartFile file, String attachType, Long uploaderId) {

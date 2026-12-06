@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 import { CONFIG_GROUPS, MOCK_LOGS, MOCK_USERS } from '@/mock/admin'
 import { deleteConfig, getConfig, updateConfig } from '@/api/config'
-import { getOperationLogs } from '@/api/log'
+import { getOperationLogs, getOperationLogOptions } from '@/api/log'
 import { createUser, deleteUser, getUsers, updateUser } from '@/api/user'
 import { USE_MOCK, mockDelay } from './mode'
 
@@ -215,9 +215,26 @@ export async function fetchLogs(params = {}) {
     const records = [...(state.logs || []), ...MOCK_LOGS]
       .map((item) => ({ ...item }))
       .sort((a, b) => b.time.localeCompare(a.time))
-    return records
+    return { records, total: records.length }
   }
-  return normalizeLogs(await getOperationLogs(params))
+  const payload = await getOperationLogs(params)
+  const records = normalizeLogs(payload)
+  return { records, total: Number(payload?.total ?? records.length) }
+}
+
+export async function fetchLogOptions() {
+  if (USE_MOCK) {
+    await mockDelay(60)
+    return {
+      actions: [...new Set(MOCK_LOGS.map((item) => item.action))].sort(),
+      objectTypes: [...new Set(MOCK_LOGS.map((item) => String(item.object || '').split(' ')[0]))]
+        .filter(Boolean)
+        .sort(),
+    }
+  }
+  const payload = await getOperationLogOptions()
+  const toValues = (list) => (list || []).map((item) => (item && item.value != null ? item.value : item))
+  return { actions: toValues(payload?.actions), objectTypes: toValues(payload?.objectTypes) }
 }
 
 function normalizeUsers(payload) {
