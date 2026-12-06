@@ -209,6 +209,50 @@ const TIMELINE_ACTION_TITLES = {
   CV_DEGRADED: '识别服务降级',
 }
 
+/**
+ * 操作日志里的枚举文案：库里存的是 actionType / objectType 代码，
+ * 页面、筛选下拉和导出 CSV 都要显示中文，统一在这里映射，避免各处各写一份。
+ * 新增日志类型时只需补这张表，未收录的值原样返回，不会显示空白。
+ */
+export const LOG_ACTION_TEXT = {
+  SUBMIT: '提交报修',
+  AUTO_DISPATCH: '自动分派',
+  DISPATCH: '管理员派单',
+  REASSIGN: '改派处理人',
+  TRANSITION: '状态流转',
+  CLOSE: '关闭工单',
+  CV_DEGRADED: '识别降级',
+  LOGIN: '登录',
+  CONFIG: '修改配置',
+  USER_CHANGE: '用户变更',
+  EXPORT: '导出日志',
+}
+
+export const LOG_OBJECT_TEXT = {
+  TICKET: '工单',
+  USER: '用户',
+  CONFIG: '配置',
+  LOG: '日志',
+}
+
+export function logActionLabel(code) {
+  return LOG_ACTION_TEXT[code] || code || '—'
+}
+
+export function logObjectLabel(code) {
+  return LOG_OBJECT_TEXT[code] || code || '—'
+}
+
+/**
+ * 日志“变更前 → 变更后”里的值：流转记录存的是状态码（ASSIGNED/PROCESSING…），
+ * 登录记录存的是 SUCCESS。这些也一并显示成中文，其余值（部门/人名、关闭原因）原样返回。
+ */
+export function logValueLabel(value) {
+  if (value === null || value === undefined || value === '') return '—'
+  if (value === 'SUCCESS') return '成功'
+  return TICKET_STATUS[value]?.label || value
+}
+
 function timelineStatusLabel(status) {
   return TICKET_STATUS[status]?.label || status || '—'
 }

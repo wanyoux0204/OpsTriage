@@ -19,9 +19,10 @@ spring:
     resources:
       cache:
         cachecontrol:
-          # 重新构建后 index.html 必须重新校验，否则浏览器会拿旧哈希的静态资源包，
-          # 出现“改完代码页面没变”的假象；带哈希的 /assets 仍靠 ETag 走 304
-          no-cache: true
+          # Spring Boot 的可复现打包把所有静态资源的 Last-Modified 固定成 1980-02-01，
+          # 浏览器带 If-Modified-Since 重验证时会被判成“没改过”，继续用旧的前端包。
+          # 这里直接禁用缓存，保证重新构建后刷新就是新页面。
+          no-store: true
 
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml

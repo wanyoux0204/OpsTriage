@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
 import { fetchLogs, fetchLogOptions, appendOperationLog, fetchUsers } from '@/services/admin'
+import { logActionLabel, logObjectLabel, logValueLabel } from '@/services/ticket'
 import { useUserStore } from '@/stores/user'
 
 const userStore = useUserStore()
@@ -45,8 +46,9 @@ async function loadLogs() {
       time: formatTime(row.time),
       // 自动分派等系统行为没有 operatorId，后端返回 null，这里显示成“系统”而不是空白
       operator: row.operator || '系统',
-      object: [row.objectType, row.objectId].filter(Boolean).join(' ') || '—',
-      change: `${row.before ?? '—'} → ${row.after ?? '—'}`,
+      actionText: logActionLabel(row.action),
+      object: [logObjectLabel(row.objectType), row.objectId].filter(Boolean).join(' ') || '—',
+      change: `${logValueLabel(row.before)} → ${logValueLabel(row.after)}`,
     }))
     total.value = result.total
   } catch (error) {
@@ -170,7 +172,7 @@ async function exportCsv() {
   const content = [header, ...rows.map((row) => [
     row.time,
     row.operator,
-    row.action,
+    row.actionText || logActionLabel(row.action),
     row.object,
     row.change,
     row.ip,
@@ -190,7 +192,8 @@ async function exportCsv() {
     time: dayjs().format('YYYY-MM-DD HH:mm:ss'),
     operator: userStore.user?.name || 'admin',
     action: 'EXPORT',
-    object: `LOG 当日 ${rows.length} 条`,
+    actionText: logActionLabel('EXPORT'),
+    object: `日志 当日 ${rows.length} 条`,
     change: '— → 导出动作自身入库',
     ip: '10.20.30.02',
   })
@@ -245,7 +248,7 @@ onMounted(() => {
           <el-option
             v-for="type in objectTypes"
             :key="type"
-            :label="`对象类型：${type}`"
+            :label="`对象类型：${logObjectLabel(type)}`"
             :value="type"
           />
         </el-select>
@@ -259,7 +262,7 @@ onMounted(() => {
           <el-option
             v-for="action in actions"
             :key="action"
-            :label="`操作类型：${action}`"
+            :label="`操作类型：${logActionLabel(action)}`"
             :value="action"
           />
         </el-select>
@@ -299,7 +302,7 @@ onMounted(() => {
               <td>{{ log.operator }}</td>
               <td>
                 <span class="action-code" :class="{ 'is-export': log.action === 'EXPORT' }">
-                  {{ log.action }}
+                  {{ log.actionText || logActionLabel(log.action) }}
                 </span>
               </td>
               <td>{{ log.object }}</td>
